@@ -2038,13 +2038,28 @@ B(g0,6.02,6.67,2.05,2.15,1.85,2.55,'white'); B(g0,6.24,6.45,2.15,H0,2.1,2.3,'whi
 // --- Refeições exterior ---
 B(g0,1.2,3.4,.72,.78,2.0,3.1,'stone'); [1.3,3.25].forEach(x=>B(g0,x,x+.1,0,.72,2.4,2.7,'iron'));
 for(let i=0;i<3;i++){const x=1.35+i*.7; B(g0,x,x+.45,0,.45,1.5,1.9,'cane'); B(g0,x,x+.45,0,.45,3.2,3.6,'cane');}
-// grelhador (poente) e forno a lenha (nascente) lado a lado na parede norte (planta 05) sob um chapéu comum; cada um com a sua conduta até à chaminé do terraço do piso 1
-{const a=1.0,b=1.8; B(g0,a,b,0,.85,.2,.75,'concrete'); B(g0,a,a+.06,.85,1.5,.2,.75,'concrete'); B(g0,b-.06,b,.85,1.5,.2,.75,'concrete');
-  B(g0,a+.06,b-.06,.85,1.5,.2,.24,'#3B302A'); B(g0,a+.06,b-.06,.85,.87,.24,.73,'#4A3A30'); B(g0,a+.08,b-.08,1.02,1.03,.26,.71,'iron',true);}
-{B(g0,1.85,2.65,0,1.5,.2,.75,'concrete'); B(g0,1.85,2.65,.85,.88,.75,.86,'concrete'); B(g0,2.07,2.43,.9,1.12,.75,.756,'#2B2420',true);
-  const m=new THREE.Mesh(new THREE.CircleGeometry(.18,18,0,Math.PI),mat('#2B2420')); m.position.set(2.25,1.12,.757); g0.add(m);}   // forno a lenha: boca em arco
-B(g0,.95,2.7,1.5,1.62,.18,.79,'concrete'); B(g0,1.1,2.55,1.62,2.05,.18,.66,'concrete'); B(g0,1.31,2.52,2.05,H0,.18,.55,'concrete');   // chapéu e peito da chaminé até à laje (conjunto 0,75 m mais a poente, v126)
-B(g0,2.75,3.65,0,.9,.2,.75,'concrete');
+// v179: cozinha exterior SKLUM Rivana (aço lacado bege tapioca, tampos e grelhador em inox) na parede norte, no lugar do grelhador e do forno em alvenaria:
+// 370 × 60 × 126 cm em 6 módulos, centrada na parede (x 0,40–4,10) — 25, grelhador a gás de 4 queimadores (80), 2 × arrumação com painel organizador (80), lava-loiça (80) e 25; pés de 4 cm; sem hotte nem chaminé
+{const BG='#B3A48F',BG2='#A89982',IX='#C9CCCE',IXd='#8F9498',Z0=.2,Z1=.8,X0=.4;
+ const door=(x0,x1,y0,y1)=>B(g0,x0+.005,x1-.005,y0,y1,Z1,Z1+.018,BG,true);
+ const base=(x0,x1,n)=>{B(g0,x0,x1,.04,.86,Z0,Z1,BG2); const w=(x1-x0)/n; for(let i=0;i<n;i++) door(x0+i*w,x0+(i+1)*w,.06,.84); B(g0,x0,x1,.86,.9,Z0,Z1+.02,IX);};
+ const painel=(x0,x1)=>{B(g0,x0+.02,x1-.02,.93,1.23,Z0,Z0+.012,IX); [x0+.04,x1-.04].forEach(x=>B(g0,x-.012,x+.012,.9,.93,Z0,Z0+.03,BG2,true)); B(g0,x0,x1,1.118,1.128,Z0,Z0+.11,IX);};
+ B(g0,X0+.03,X0+3.67,0,.04,Z0+.04,Z1-.04,'#7C705F',true);   // pés recuados
+ base(X0,X0+.25,1);                                         // módulo de 25 (poente)
+ {const a=X0+.25,b=a+.8,c=(a+b)/2;                           // grelhador: armário baixo de 2 portas, aro em inox e grelhador embutido (caixa, painel de 4 botões, tampa abaulada com pega)
+  B(g0,a,b,.04,.70,Z0,Z1,BG2); door(a,c,.06,.68); door(c,b,.06,.68); B(g0,a,b,.70,.725,Z0,Z1+.02,IX);
+  B(g0,a+.03,b-.03,.725,.93,Z0+.03,Z1-.03,IX); B(g0,a+.03,b-.03,.745,.895,Z1-.03,Z1+.025,IX,true); B(g0,a+.05,b-.05,.76,.88,Z1+.025,Z1+.028,IXd,true);
+  [-.26,-.087,.087,.26].forEach(d=>{const k=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.035,20),mat('#E4E6E7')); k.rotation.x=Math.PI/2; k.position.set(c+d,.82,Z1+.045); k.castShadow=true; g0.add(k);});
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.74,28,1,false,0,Math.PI),mat(IX)); t.rotation.z=Math.PI/2; t.position.set(c,.93,.5); t.castShadow=true; g0.add(t);
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.64,12),mat(IXd)); h.rotation.z=Math.PI/2; h.position.set(c,.985,Z1-.005); g0.add(h);
+  [c-.3,c+.3].forEach(x=>B(g0,x-.01,x+.01,.975,.995,Z1-.05,Z1-.005,IXd,true));
+  const d=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.012,18),mat('#6F7478')); d.rotation.x=Math.PI/2; d.position.set(c,1.06,.74); g0.add(d);}
+ base(X0+1.05,X0+1.85,2); painel(X0+1.05,X0+1.85);           // arrumação com painel organizador e prateleira (× 2)
+ base(X0+1.85,X0+2.65,2); painel(X0+1.85,X0+2.65);
+ {const a=X0+2.65,b=a+.8; base(a,b,2);                       // lava-loiça: cuba embutida e torneira monocomando de bica alta
+  B(g0,a+.15,a+.55,.9,.903,.34,.66,IXd,true); B(g0,a+.17,a+.53,.9,.9045,.36,.64,'#70767B',true);
+  cyl(g0,a+.35,.275,.013,.9,1.24,IX,12); B(g0,a+.338,a+.362,1.24,1.26,.275,.43,IX,true); B(g0,a+.34,a+.36,1.19,1.24,.41,.43,IX,true); B(g0,a+.362,a+.41,.955,.97,.268,.282,IXd,true);}
+ base(X0+3.45,X0+3.70,1);}                                   // módulo de 25 (nascente)
 // --- Hall ---
 // v147: móvel encastrado em nogueira na parede-ressalto, à esquerda de quem entra (nicho de 0,30 m: x 9,20–9,50, z 5,50–6,18), 4 portas à face sem puxador, abrem ao toque.
 // Em cima (v150): QE como quadro de entrada (4 filas × 24 módulos) e, por cima dele, a EPS Box PRO-HC da FoxESS; central Ajax na ilharga norte.
@@ -2318,8 +2333,7 @@ B(g1,9.88,9.92,F1+.65,F1+1.0,5.7,7.7,'felt');   // painel baixo entre as duas fi
 // Terraço
 for(let i=0;i<2;i++){const z=1.2+i*1.35; B(g1,1.6,3.4,F1+.04,F1+.35,z,z+.7,'cane'); B(g1,3.1,3.4,F1+.35,F1+.75,z,z+.7,'cane');}   // espreguiçadeiras viradas a poente, para a piscina
 B(g1,3.45,4.4,F1+.04,F1+.6,.1,.6,'terra'); ball(g1,3.75,F1+.95,.35,.38,'plant'); ball(g1,4.15,F1+.85,.35,.3,'plant');   // floreira afastada da chaminé
-// chaminé do grelhador e do forno a lenha no canto noroeste do terraço (alçados: topo a 78,03; reboco branco, capeamento em aço metalizado preto); 2 condutas
-B(g1,1.31,2.52,F1,4.95,-.3,.3,'wallOut'); B(g1,1.27,2.56,4.95,5.0,-.34,.34,'#1A1A1A'); [1.75,2.09].forEach(x=>cyl(g1,x,.0,.11,5.0,5.1,'#1A1A1A'));
+// v178: sem chaminé no canto noroeste do terraço (o grelhador passou a ser a gás, na cozinha exterior SKLUM)
 cyl(g1,3.2,2.22,.2,F1+.04,F1+.45,'stone');
 
 // ---------- Coberturas (vista exterior) ----------
@@ -2389,7 +2403,7 @@ const ROOMS=[
   nota:'O V11 é poente. A frente de pedra fica na parede norte para não ficar em contraluz. Passagem entre a ilha e as colunas: 1,10 m com tudo fechado; com a porta do forno em baixo ficam ≈ 0,60 m, com a gaveta de aquecimento aberta 0,68, com o micro-ondas aberto 0,52 (à altura do peito), com o frigorífico aberto 0,41 e com a garrafeira aberta ≈ 0,45. A garrafeira de 199 garrafas é de livre instalação e tem 61 cm de fundo: nas colunas (≈ 0,58 m até à parede do i.s.) fica ≈ 4 cm saliente e precisa da ventilação que o manual indicar — as de encastrar de 2 zonas ficam pelas 80–100 garrafas.',
   sw:['olive','stone','oak','iron']},
  {id:'pergola',lvl:0,name:'Refeições exterior',area:'sob o terraço',c:[2.3,1.0,1.9],
-  mob:'Mesa em calcário com pés em aço preto; 6 cadeiras em corda; grelhador (poente) e forno a lenha (nascente) revestidos a betão liso sob um chapéu comum, cada um com a sua conduta até à chaminé do terraço do piso 1 (topo a 78,03 nos alçados); o conjunto está 0,75 m mais a poente, junto ao fim da parede. A mesa fica encostada à parede sul e a passagem faz-se entre as cadeiras e o grelhador/forno.',
+  mob:'Mesa em calcário com pés em aço preto; 6 cadeiras em corda; cozinha exterior SKLUM Rivana em aço bege tapioca com tampos em inox, encostada à parede norte e centrada nela (370 × 60 × 126 cm, x 0,40–4,10): de poente para nascente, módulo de 25 cm, grelhador a gás de 4 queimadores, dois módulos de arrumação com painel organizador, lava-loiça e módulo de 25 cm. Substitui o grelhador e o forno a lenha em alvenaria (v178; configuração de 370 cm na v179), sem hotte nem chaminé; garrafa de gás no armário do grelhador. A mesa fica encostada à parede sul e a passagem faz-se entre as cadeiras e a cozinha.',
   mat:'Pavimento em calcário escovado, contínuo com a cozinha.',
   luz:'Apliques de parede em ferro com vidro fosco.',
   nota:'Fica coberto pela laje do terraço do piso 1, por isso a pérgola deixa de ser necessária a norte.',
@@ -2459,7 +2473,7 @@ const ROOMS=[
   nota:'Mezanino aberto: a guarda de vidro a meia altura tem de ter ≥1,10 m e vidro laminado. Atenção também ao "buraco sobre o piso 0" assinalado na planta, junto à escada.',
   sw:['oak','felt','stone','linen','clay']},
  {id:'terraco',lvl:1,name:'Terraço',area:'13,47 m² a poente + faixa norte',c:[2.2,F1+1.0,2.0],
-  mob:'Terraço à cota do piso 1 na zona poente junto ao quarto e na faixa norte sobre a cozinha. A cobertura dos quartos e da suite, à mesma cota, é técnica: painéis a 35° virados a sul, corredores de manutenção e escada de serviço para a cobertura do piso 1. A chaminé do grelhador e do forno a lenha sobe no canto noroeste do terraço (reboco branco e capeamento em aço preto); as espreguiçadeiras ficam viradas a poente, para a piscina. Na faixa norte, a chaminé do exaustor da cozinha sobe encostada à fachada do quarto, no topo nascente, e a floreira passou para nascente dela.',
+  mob:'Terraço à cota do piso 1 na zona poente junto ao quarto e na faixa norte sobre a cozinha. A cobertura dos quartos e da suite, à mesma cota, é técnica: painéis a 35° virados a sul, corredores de manutenção e escada de serviço para a cobertura do piso 1. As espreguiçadeiras ficam viradas a poente, para a piscina (v178: saiu a chaminé do grelhador e do forno, no canto noroeste). Na faixa norte, a chaminé do exaustor da cozinha sobe encostada à fachada do quarto, no topo nascente, e a floreira passou para nascente dela.',
   mat:'Deck compósito cinza quente; remate poente em murete baixo rebocado com guarda de vidro laminado (perfil de base e corrimão antracite) seguido de 3 vigotas brancas à cota da laje, que fazem de pérgola sobre a zona exterior da cozinha; parapeito rebocado no resto do contorno; painéis fotovoltaicos na metade sul da cobertura dos quartos.',luz:'Balizadores no parapeito.',
   sw:['deck','cane','terra','plant']}
 ];
@@ -2955,7 +2969,7 @@ function updFichas(){const W=innerWidth,H=innerHeight, on=FPST.on&&!XR.on&&!WALK
 function fEsc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function fichaTxt(f){const L=['FICHA DE OBRA — '+f.t,f.loc,'','MEDIDAS E ESPAÇAMENTOS']; f.cotas.forEach(([k,v])=>L.push('• '+k+': '+v));
   f.of.forEach(([o,l])=>{L.push('',o.toUpperCase()); l.forEach(x=>L.push('• '+x));}); if(f.nota) L.push('','Nota: '+f.nota);
-  L.push('','Medidas em metros (mm onde indicado), aos acabamentos; alturas ao pavimento acabado. Casa Azeitão · modelo 3D v177.'); return L.join('\n');}
+  L.push('','Medidas em metros (mm onde indicado), aos acabamentos; alturas ao pavimento acabado. Casa Azeitão · modelo 3D v179.'); return L.join('\n');}
 function fichaBtns(id){const l=FROOM[id]; return l?`<div class="fbar">${l.map(k=>`<button type="button" class="fbtn" data-f="${k}">📐 Ficha: ${fEsc(FICHAS[k].s)}</button>`).join('')}</div>`:'';}
 function fichaOff(){controls.minDistance=3; if(document.body.classList.contains('fichaOn')){document.body.classList.remove('fichaOn'); resize();}}
 function openFicha(id,fly){const f=FICHAS[id]; if(!f) return; FPST.cur=id;
