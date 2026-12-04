@@ -212,6 +212,7 @@ body.fichaOn #sheet .chips,body.fichaOn #sheet .hint{display:none}
   <label><input type="checkbox" data-k="pines" checked> Pinhal (desligado mantém as sombras)</label>
   <label><input type="checkbox" data-k="sauna" checked> Sauna exterior (2 pessoas)</label>
   <label><input type="checkbox" data-k="firepit"> Lareira exterior (firepit) a norte do deck</label>
+  <label><input type="checkbox" data-k="perg"> Refeições exteriores: canto norte-poente como no projecto — a parede norte acaba a 1,65 m do canto e a moldura da pérgola, com 4 vigotas, continua em consola; o terraço acaba mais a nascente (desligado: como estava até à v185)</label>
   <label><input type="checkbox" data-k="mudopen"> Garagem em cenário C1: sem divisória, cacifos na parede da escada (desligado: cenário 0, mud room fechada em pladur e vidro)</label>
   <label><input type="checkbox" data-k="seg" checked> Segurança Ajax: detectores, câmaras e sirenes</label>
   <label><input type="checkbox" data-k="cov"> Cobertura das câmaras (zonas vistas e sem câmara)</label>
@@ -632,7 +633,7 @@ function segBuild(D){
     const lvl=String(d.g3d!=null?d.g3d:d.piso), grp=SEGG[lvl]||SEGG['0']; grp.add(g);
     const base=lvl==='-1'?FM:lvl==='1'?F1:0, top=at.y+(Math.abs(n.y)>.5?0:g.userData.h/2);
     SEGL.push({g,base,top});});
-  window.__seg=SEGG;
+  window.__seg=SEGG; if(OPT.perg) pgDev(OPT.perg.visible);
   if(typeof setMode==='function'&&typeof mode!=='undefined') setMode(mode);   // reaplica a visibilidade dos pisos aos dispositivos acabados de criar
   if(document.getElementById('low')&&document.getElementById('low').getAttribute('aria-pressed')==='true') segLow(true);
 }
@@ -779,7 +780,7 @@ function wifiBuild(D){
     const lvl=String(d.g3d!=null?d.g3d:d.piso), grp=WIFG[lvl]||WIFG['0']; grp.add(g);
     const base=lvl==='-1'?FM:lvl==='1'?F1:0, top=at.y+(Math.abs(n.y)>.5?0:g.userData.h/2);
     SEGL.push({g,base,top});});
-  window.__wifi=WIFG;
+  window.__wifi=WIFG; if(OPT.perg) pgDev(OPT.perg.visible);
   if(typeof setMode==='function'&&typeof mode!=='undefined') setMode(mode);
   if(document.getElementById('low')&&document.getElementById('low').getAttribute('aria-pressed')==='true') segLow(true);
 }
@@ -1979,7 +1980,11 @@ wallX(g0,3.92,0,4.76,0,H0,'ribbed',.36); reg(B(g0,.075,4.76,0,H0,4.10,4.115,'wal
 wallZ(g0,4.65,.18,.78,0,H0,'wallOut',.3);                     // v180: murete de alvenaria de 0,60 m (planta 05), entre a cozinha exterior e a bancada norte da cozinha
 glassZ(g0,4.62,.78,3.74,0,H0);                                // V11 cozinha (2,96 m)
 wallX(g0,0,2.4,10.26,0,H0,'wallOut',.36);                     // norte cozinha/lavandaria (churrasqueira)
-wallX(g0,0,-.1,2.4,0,F1,'wallOut',.36); B(g0,2.4,10.26,H0,F1,-.18,.18,'wallOut');   // parede norte da zona exterior terminada até ao fim da pérgola, à cota da laje
+// v186: o canto norte-poente das refeições exteriores existe em dois estados, trocados pela opção «perg»: PGA = como estava até à v185; PGB = como no projecto
+const PGA0=new THREE.Group(), PGB0=new THREE.Group(); g0.add(PGA0); g0.add(PGB0); PGB0.visible=false;
+wallX(PGA0,0,-.1,2.4,0,F1,'wallOut',.36);   // como estava: parede norte em alvenaria até ao canto poente, à cota da laje
+wallX(PGB0,0,1.65,2.26,0,F1-.38,'wallOut',.36); wallX(PGB0,0,2.26,2.4,0,F1,'wallOut',.36);   // como no projecto: a alvenaria acaba em x = 1,65 (planta 05); para poente fica só a moldura, sem parede nem pilar por baixo
+B(g0,2.4,10.26,H0,F1,-.18,.18,'wallOut');   // topo da parede norte da cozinha e da lavandaria, à cota da laje
 wallZ(g0,10.18,0,.1,0,H0,'wallOut'); glassZ(g0,10.18,.1,1.0,0,2.2); wallZ(g0,10.18,.1,1.0,2.2,H0,'wallOut');   // padieira da porta de serviço da lavandaria // porta de serviço lavandaria
 wallZ(g0,10.18,1.0,ZB,0,H0);                                  // lavandaria/i.s. | escada
 wallX(g0,1.28,10.18,12.1,0,H0,'wallOut',.16);                 // topo da escada
@@ -2493,17 +2498,18 @@ B(g0,15.13,16.9,1.12,2.3,4.245,4.258,MIR,true);   // espelho grande (v148: na fa
 
 // ---------- PISO 1 (novo: quarto + escritório / sala de estudo) ----------
 const g1=G.p1;
+const PGA1=new THREE.Group(), PGB1=new THREE.Group(); g1.add(PGA1); g1.add(PGB1); PGB1.visible=false;   // v186: os dois estados do canto da pérgola, ao nível do piso 1
 // consola poente: sem laje inferior (vazio sobre o deck)
 B(g1,4.45,10.26,F1-.3,F1,3.9,7.8,'wallOut'); B(g1,10.26,12.1,F1-.3,F1,ZB,7.8,'wallOut');
 B(g1,4.45,9.85,F1-.3,F1,.95,3.9,'wallOut');
-B(g1,1.25,4.45,F1-.3,F1,-.2,3.9,'wallOut');   // terraço do quarto (≈ 3,2 m de fundo); a poente fica a pérgola
+B(PGA1,1.25,4.45,F1-.3,F1,-.2,3.9,'wallOut');   // terraço do quarto (≈ 3,2 m de fundo); a poente fica a pérgola
 B(g1,4.45,12.1,F1-.3,F1,-.2,.95,'wallOut');   // laje sobre a cozinha/lavandaria = terraço contínuo a norte do quarto
 B(g1,4.45,10.26,F1,F1+.02,3.9,7.8,'floorOak'); B(g1,10.26,12.1,F1,F1+.02,ZB,7.8,'floorOak');
 B(g1,4.45,9.85,F1,F1+.02,.95,3.9,'floorOak');
 B(g1,7.65,9.85,F1+.021,F1+.03,1.05,2.6,'stone');
-B(g1,1.25,4.45,F1,F1+.04,-.2,3.9,'deck');   // pavimento só no terraço; a faixa da pérgola fica aberta entre vigotas B(g1,4.45,12.1,F1,F1+.04,-.2,.85,'deck');
+B(PGA1,1.25,4.45,F1,F1+.04,-.2,3.9,'deck');   // pavimento só no terraço; a faixa da pérgola fica aberta entre vigotas
 for(let x=4.5;x<12.05;x+=.16) B(g1,x,x+.015,F1+.04,F1+.045,-.2,.85,'oakDark',true);
-for(let x=1.3;x<4.45;x+=.16) B(g1,x,x+.015,F1+.04,F1+.045,0,3.9,'oakDark',true);
+for(let x=1.3;x<4.45;x+=.16) B(PGA1,x,x+.015,F1+.04,F1+.045,0,3.9,'oakDark',true);
 wallX(g1,3.9,-3.35,-.1,F1-.3,H1+.3,'wallOut'); wallX(g1,7.8,-3.35,-.1,F1-.3,H1+.3,'wallOut');
 wallZ(g1,-3.2,3.75,7.95,F1-.3,H1+.3,'wallOut',.3);                 // parede da consola virada a poente
 for(let x=-3.0;x<-.2;x+=.26) B(g1,x,x+.14,H1+.05,H1+.3,4.0,7.7,'wallOut'); // pérgola de lajetas no topo
@@ -2532,12 +2538,33 @@ wallX(g1,4.72,7.6,8.05,F1,H1,'wall',.12); wallX(g1,4.72,8.9,10.05,F1,H1,'wall',.
 wallZ(g1,10.05,.95,ZB,F1,H1,'wall',.4);
 wallZ(g1,7.6,.95,2.65,F1,H1); wallX(g1,2.65,7.6,8.3,F1,H1); wallX(g1,2.65,9.04,9.85,F1,H1); reg(B(g1,8.3,9.04,F1+2.1,H1,2.55,2.75,'wall'),F1+2.1,H1,F1);
 vSlide(g1,{ax:'X',c:2.65,a0:8.25,a1:9.09,y0:F1,y1:F1+2.12,in:1,d:.125,sdir:1,dist:.8,m:mat('white'),th:.035,base:F1,nome:'Porta de correr do i.s. do piso 1 (branca)'});   // corre por fora, à face da parede
-wallX(g1,-.2,1.25,12.1,F1,F1+1.0,'wallOut');   // parapeito norte do terraço em L (continua para nascente sobre os quartos)
+wallX(PGA1,-.2,1.25,12.1,F1,F1+1.0,'wallOut');   // parapeito norte do terraço em L (continua para nascente sobre os quartos)
 // remate poente do terraço do quarto: murete baixo rebocado + guarda de vidro laminado com perfil de base e corrimão + 3 vigotas em consola a servir de pérgola
-wallZ(g1,1.25,-.2,3.9,F1,F1+.45,'wallOut');
-B(g1,1.22,1.28,F1+.45,F1+.55,-.2,3.9,'iron'); reg(B(g1,1.235,1.265,F1+.55,F1+1.1,-.2,3.9,railGlass,true),F1+.55,F1+1.1); B(g1,1.21,1.29,F1+1.1,F1+1.14,-.2,3.9,'iron');
+wallZ(PGA1,1.25,-.2,3.9,F1,F1+.45,'wallOut');
+B(PGA1,1.22,1.28,F1+.45,F1+.55,-.2,3.9,'iron'); reg(B(PGA1,1.235,1.265,F1+.55,F1+1.1,-.2,3.9,railGlass,true),F1+.55,F1+1.1); B(PGA1,1.21,1.29,F1+1.1,F1+1.14,-.2,3.9,'iron');
 // 3 vigotas norte-sul à cota da laje, entre o murete e o fim da parede da sala (x = 0), a fazer de pérgola sobre a zona exterior da cozinha
-[.1,.625,1.15].forEach(x=>B(g1,x-.1,x+.1,F1-.3,F1,-.2,3.9,'wallOut'));
+[.1,.625,1.15].forEach(x=>B(PGA1,x-.1,x+.1,F1-.3,F1,-.2,3.9,'wallOut'));
+// v186 — como no projecto (opção «perg»): moldura branca de 0,46 × 0,80 m (75,85 a 76,65) a norte e a poente, em consola a partir dos pilares P1 e P12 (vigas invertidas de 35 × 50; não há pilar no canto);
+// 4 vigotas pré-fabricadas de 16 × 25 a eixos de 0,39 m (x 0,70 a 2,03); o terraço acaba em x = 2,26, com murete à cota da moldura e guarda de vidro; a platibanda da fachada norte segue a mesma faixa
+{const g=PGB1, Y0=F1-.38, Y1=F1+.42, XT=2.26;
+ B(g,0,XT,Y0,Y1,-.29,.18,'wallOut'); B(g,0,.466,Y0,F1,.18,3.74,'wallOut'); B(g,0,.466,F1,Y1,.18,3.8,'wallOut');      // moldura: banda norte e banda poente
+ [.70,1.09,1.48,1.87].forEach(x=>B(g,x,x+.16,Y0,Y0+.25,.18,3.74,'wallOut'));                                           // vigotas norte-sul
+ B(g,0,XT,H0,F1,3.74,4.0,'wallOut'); B(g,-.1,0,H0,F1,3.8,4.0,'wallOut');                                                // remate da parede da sala entre o topo da pedra e o piso 1, na zona da pérgola
+ B(g,XT,12.1,Y0,F1,-.29,-.18,'wallOut');                                                                                 // faixa inferior da platibanda norte (75,85), em continuação da moldura
+ B(g,XT,4.45,F1-.3,F1,-.2,3.9,'wallOut'); B(g,XT+.07,4.45,F1,F1+.04,-.2,3.9,'deck');                                    // laje e pavimento do terraço (o pavimento morre debaixo do murete)
+ for(let x=2.42;x<4.45;x+=.16) B(g,x,x+.015,F1+.04,F1+.045,0,3.9,'oakDark',true);
+ wallX(g,-.2,XT,12.1,F1,F1+1.0,'wallOut');                                                                              // parapeito norte do terraço, a partir do fim da moldura
+ reg(B(g,XT,XT+.14,F1,Y1,-.2,3.9,'wallOut'),F1,Y1);                                                                     // murete poente do terraço
+ B(g,XT+.04,XT+.10,Y1,Y1+.1,-.2,3.9,'iron'); reg(B(g,XT+.055,XT+.085,Y1+.1,F1+1.1,-.2,3.9,railGlass,true),Y1+.1,F1+1.1); B(g,XT+.03,XT+.11,F1+1.1,F1+1.14,-.2,3.9,'iron');
+ // com 2,06 m de largura, as espreguiçadeiras deixam de caber viradas a poente: ficam em fila ao longo da guarda, com a passagem em frente à porta do quarto livre
+ [.05,1.95].forEach(z=>{B(g,2.5,3.2,F1+.04,F1+.35,z,z+1.8,'cane'); B(g,2.5,3.2,F1+.35,F1+.75,z,z+.3,'cane');});
+ cyl(g,3.42,1.9,.2,F1+.04,F1+.45,'stone');}
+// dispositivos presos ao troço de parede que no projecto não existe (câmara e Deco a 0,12 m do canto, detector no topo da parede): com a opção ligada passam para o topo real da parede,
+// à mesma distância dele — posição a confirmar e a passar ao caderno; com a opção desligada voltam ao sítio do caderno R22
+const PGDEV={'CAM-3':1.65,'AP-EXT-O':1.65,'MCO-O':1.75};
+function pgDev(v){[...Object.values(SEGG),...Object.values(WIFG)].forEach(gr=>gr.children.forEach(o=>{const dx=PGDEV[o.userData.wifi||o.userData.seg]; if(dx==null) return;
+  if(o.userData.pgx==null) o.userData.pgx=o.position.x; o.position.x=o.userData.pgx+(v?dx:0);}));}
+OPT.perg={set visible(v){v=!!v; PGB0.visible=PGB1.visible=v; PGA0.visible=PGA1.visible=!v; pgDev(v); if(WALK.on) walkCols();}, get visible(){return PGB1.visible;}};
 // terraço sobre a cobertura dos quartos e da suite (à cota do piso 1), contínuo com a faixa norte; vazio sobre o pátio do duche da suite
 {const g=g1, sl=(x0,x1,z0,z1)=>{B(g,x0,x1,H0,F1,z0,z1,'wallOut');B(g,x0,x1,F1,F1+.03,z0,z1,'gravel',true);};   // cobertura técnica (sem uso de estar)
  sl(12.1,22.85,-.2,2.15); sl(12.1,24.9,2.15,6.15);
@@ -2604,10 +2631,10 @@ B(g1,9.88,9.92,F1+.65,F1+1.0,5.7,7.7,'felt');   // painel baixo entre as duas fi
 
 
 // Terraço
-for(let i=0;i<2;i++){const z=1.2+i*1.35; B(g1,1.6,3.4,F1+.04,F1+.35,z,z+.7,'cane'); B(g1,3.1,3.4,F1+.35,F1+.75,z,z+.7,'cane');}   // espreguiçadeiras viradas a poente, para a piscina
+for(let i=0;i<2;i++){const z=1.2+i*1.35; B(PGA1,1.6,3.4,F1+.04,F1+.35,z,z+.7,'cane'); B(PGA1,3.1,3.4,F1+.35,F1+.75,z,z+.7,'cane');}   // espreguiçadeiras viradas a poente, para a piscina
 B(g1,3.45,4.4,F1+.04,F1+.6,.1,.6,'terra'); ball(g1,3.75,F1+.95,.35,.38,'plant'); ball(g1,4.15,F1+.85,.35,.3,'plant');   // floreira afastada da chaminé
 // v178: sem chaminé no canto noroeste do terraço (o grelhador passou a ser a gás, na cozinha exterior SKLUM)
-cyl(g1,3.2,2.22,.2,F1+.04,F1+.45,'stone');
+cyl(PGA1,3.2,2.22,.2,F1+.04,F1+.45,'stone');
 
 // ---------- Coberturas (vista exterior) ----------
 const gr=G.roof;
@@ -2679,7 +2706,7 @@ const ROOMS=[
   mob:'Mesa em calcário com pés em aço preto; 6 cadeiras em corda; cozinha exterior SKLUM Rivana em aço bege tapioca com tampos em inox, encostada à parede norte e centrada nela (370 × 60 × 126 cm, x 0,40–4,10): de poente para nascente, módulo de 25 cm, grelhador a gás de 4 queimadores, dois módulos de arrumação com painel organizador, lava-loiça e módulo de 25 cm. Substitui o grelhador e o forno a lenha em alvenaria (v178; configuração de 370 cm na v179), sem hotte nem chaminé; garrafa de gás no armário do grelhador. A mesa fica encostada à parede sul e a passagem faz-se entre as cadeiras e a cozinha.',
   mat:'Pavimento em calcário escovado, contínuo com a cozinha.',
   luz:'Apliques de parede em ferro com vidro fosco.',
-  nota:'Fica coberto pela laje do terraço do piso 1, por isso a pérgola deixa de ser necessária a norte.',
+  nota:'No projecto (arquitectura 05, 06, corte D e alçados; estruturas, plantas dos pisos 0 e 1), a laje do terraço só cobre a metade nascente (x 2,26 a 4,50). A poente fica a pérgola: 4 vigotas pré-fabricadas de 16 × 25 dentro de uma moldura branca de 0,46 × 0,80 m (75,85 a 76,65), em consola, sem pilar no canto; a parede norte em alvenaria acaba em x 1,65, por isso sobram 2,85 m de parede para a cozinha exterior de 3,70 m. A opção «Refeições exteriores: canto norte-poente como no projecto» mostra essa versão; desligada, o modelo fica como estava até à v185 (parede até ao canto, terraço até x 1,25 e 3 vigotas).',
   sw:['stone','cane','terra','iron']},
  {id:'hall',lvl:0,name:'Hall e entrada',area:'5,81 m² + corredor',c:[12.6,1.2,5.4],
   mob:'Sem móvel solto na entrada: à esquerda de quem entra, a parede-ressalto que esconde a sala tem um móvel encastrado em nogueira (nicho de 0,30 m na parede), com 4 portas à face sem puxador que abrem ao toque: em cima o QE, que passa a quadro de entrada (4 filas × 24 módulos: corte geral, descarregador, contador FoxESS e ControlBox da V2C; a saída da EPS Box alimenta o piso 0, o Q1, o QVAC e o Q-1 da cave), e por cima dele a EPS Box PRO-HC da FoxESS (420 × 550 × 139 mm, ao alto; a porta abre e mostra o contador, o comutador ATS e os aparelhos da rede, do inversor e das cargas; o contador FoxESS vai dentro dela). Atenção: a FoxESS pede 200 mm livres de cada lado, 300 por cima e 500 por baixo — no móvel ficam ≈ 110 mm de cada lado e quase nada por cima e por baixo, onde os cabos entram nos bucins — os cabos do inversor (2 × 5G10) sobem pela CT1 e seguem no tecto falso por cima do i.s. social; a central Ajax fica na ilharga, ao lado do QE; ao meio, um nicho aberto de 0,20 m forrado a nogueira, à altura da mão (0,88–1,08 m), para chaves, cartas e carteiras, com fita LED quente e uma tomada com USB-C para carregar telemóveis; em baixo o ATI do projecto ITED (fibra, coaxial e painel de 24 RJ45), alargado para um switch de 8 portas e um switch PoE+ de 8. Rodapé com grelha e frinchas nas portas para ventilar os switches. A porta de entrada abre para poente (dobradiças do lado da parede-ressalto). Tapete de corredor em sisal. No corredor dos quartos, parede em madeira escura do chão ao tecto: as portas dos dois quartos ficam dissimuladas (a madeira continua por cima da aduela) e, entre elas, na parede do i.s. comum, o armário de visitas para casacos e sapatos. O corredor acaba numa parede engrossada 15 cm, onde desce o tubo de queda TQ2 (junto ao pilar da suite); o vidro V02 e a madeira acabam ambos nessa face (x 17,89), e a porta do quarto 2 fica com 0,80 m.',
@@ -2747,7 +2774,7 @@ const ROOMS=[
   sw:['oak','felt','stone','linen','clay']},
  {id:'terraco',lvl:1,name:'Terraço',area:'13,47 m² a poente + faixa norte',c:[2.2,F1+1.0,2.0],
   mob:'Terraço à cota do piso 1 na zona poente junto ao quarto e na faixa norte sobre a cozinha. A cobertura dos quartos e da suite, à mesma cota, é técnica: painéis a 35° virados a sul, corredores de manutenção e escada de serviço para a cobertura do piso 1. As espreguiçadeiras ficam viradas a poente, para a piscina (v178: saiu a chaminé do grelhador e do forno, no canto noroeste). Na faixa norte, a chaminé do exaustor da cozinha sobe encostada à fachada do quarto, no topo nascente, e a floreira passou para nascente dela.',
-  mat:'Deck compósito cinza quente; remate poente em murete baixo rebocado com guarda de vidro laminado (perfil de base e corrimão antracite) seguido de 3 vigotas brancas à cota da laje, que fazem de pérgola sobre a zona exterior da cozinha; parapeito rebocado no resto do contorno; painéis fotovoltaicos na metade sul da cobertura dos quartos.',luz:'Balizadores no parapeito.',
+  mat:'Deck compósito cinza quente; remate poente em murete baixo rebocado com guarda de vidro laminado (perfil de base e corrimão antracite) seguido da pérgola sobre a zona exterior da cozinha (no modelo até à v185, 3 vigotas à cota da laje; no projecto, 4 vigotas de 16 × 25 dentro de uma moldura branca, com o terraço a acabar em x 2,26 — ver a opção das refeições exteriores); parapeito rebocado no resto do contorno; painéis fotovoltaicos na metade sul da cobertura dos quartos.',luz:'Balizadores no parapeito.',
   sw:['deck','cane','terra','plant']}
 ];
 
@@ -3242,7 +3269,7 @@ function updFichas(){const W=innerWidth,H=innerHeight, on=FPST.on&&!XR.on&&!WALK
 function fEsc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function fichaTxt(f){const L=['FICHA DE OBRA — '+f.t,f.loc,'','MEDIDAS E ESPAÇAMENTOS']; f.cotas.forEach(([k,v])=>L.push('• '+k+': '+v));
   f.of.forEach(([o,l])=>{L.push('',o.toUpperCase()); l.forEach(x=>L.push('• '+x));}); if(f.nota) L.push('','Nota: '+f.nota);
-  L.push('','Medidas em metros (mm onde indicado), aos acabamentos; alturas ao pavimento acabado. Casa Azeitão · modelo 3D v185.'); return L.join('\n');}
+  L.push('','Medidas em metros (mm onde indicado), aos acabamentos; alturas ao pavimento acabado. Casa Azeitão · modelo 3D v186.'); return L.join('\n');}
 function fichaBtns(id){const l=FROOM[id]; return l?`<div class="fbar">${l.map(k=>`<button type="button" class="fbtn" data-f="${k}">📐 Ficha: ${fEsc(FICHAS[k].s)}</button>`).join('')}</div>`:'';}
 function fichaOff(){controls.minDistance=3; if(document.body.classList.contains('fichaOn')){document.body.classList.remove('fichaOn'); resize();}}
 function openFicha(id,fly){const f=FICHAS[id]; if(!f) return; FPST.cur=id;
