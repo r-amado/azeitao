@@ -55,11 +55,11 @@ details{font-size:.82rem;color:#333;margin-top:8px}details a{color:#1f3b63}
 #tcost1 td:first-child,#tcost2 td:first-child{white-space:nowrap}
 </style></head><body><div class="wrap">
 <h1>Produção solar, consumo, bateria e custos · Azeitão, 38,5° N</h1>
-<div class="ver"><b>Versão v7 · 10 dez 2026.</b> Novidades: consumo da casa = <b>2 × o consumo real da casa atual (22 448 kWh/ano)</b>; tarifa bi-horária com custos em euros (com IVA) e venda do excedente a 0,04 €/kWh; bateria em módulos EP12 (0 / 2 / 3 / 4) com duas estratégias (S1 «só solar» e S3 «híbrido»); nova secção <a href="#ctar">«Tarifa, custos e retorno»</a>. Os gráficos e tabelas seguem a bateria e a estratégia escolhidas.</div>
-<div class="sub">Painéis DMEGC DM640G12RT-B66HSW 640 W · potência AC em kW · hora legal de Portugal · passe o rato (ou toque) no gráfico para ver a hora na planta · ▶ Reproduzir percorre as horas de cada dia (15 min) e avança mês a mês · curvas de produção: perfil solar do dia 21 de cada mês</div>
+<div class="ver"><b>Versão v7.1 · 10 dez 2026.</b> v7.1: o ▶ Reproduzir e a hora percorrem as 24 h (00:00–24:00, passos de 15 min), com a noite incluída (descarga da bateria, carga em vazio e SoC). Novidades da v7: consumo da casa = <b>2 × o consumo real da casa atual (22 448 kWh/ano)</b>; tarifa bi-horária com custos em euros (com IVA) e venda do excedente a 0,04 €/kWh; bateria em módulos EP12 (0 / 2 / 3 / 4) com duas estratégias (S1 «só solar» e S3 «híbrido»); nova secção <a href="#ctar">«Tarifa, custos e retorno»</a>. Os gráficos e tabelas seguem a bateria e a estratégia escolhidas.</div>
+<div class="sub">Painéis DMEGC DM640G12RT-B66HSW 640 W · potência AC em kW · hora legal de Portugal · passe o rato (ou toque) no gráfico para ver a hora na planta · ▶ Reproduzir percorre as 24 h de cada dia (00:00–24:00, passos de 15 min) e avança mês a mês · curvas de produção: perfil solar do dia 21 de cada mês</div>
 <div class="top"><div class="topL">
 <div class="card">
-<div class="ctl"><button id="play" title="Percorre as horas do dia (passos de 15 min, do nascer ao pôr do sol) e passa automaticamente ao mês seguinte, em ciclo">▶ Reproduzir</button>
+<div class="ctl"><button id="play" title="Percorre as 24 h do dia (00:00 → 24:00, passos de 15 min, noite incluída) e passa automaticamente ao mês seguinte, em ciclo">▶ Reproduzir</button>
 <select id="sel"></select>
 <input id="rng" type="range" min="0" max="11" step="1" value="5" aria-label="Mês">
 <span id="mes"></span></div>
@@ -84,7 +84,7 @@ details{font-size:.82rem;color:#333;margin-top:8px}details a{color:#1f3b63}
 <span><b style="background:#ffb74d"></b>excedente vendido (0,04 €/kWh)</span>
 <span><b style="background:#b0bec5"></b>compra à rede</span></div>
 <svg id="g" viewBox="0 0 1000 410" role="img" aria-label="Gráfico de potência"></svg>
-<div class="trow"><label for="trng">Hora legal: <span id="tlab">15:00</span></label><input id="trng" type="range" min="300" max="1320" step="5" value="900"></div>
+<div class="trow"><label for="trng">Hora legal: <span id="tlab">15:00</span></label><input id="trng" type="range" min="0" max="1440" step="5" value="900" aria-label="Hora legal (00:00–24:00)"></div>
 <div id="clipbox" class="clipbox off"></div>
 <table><thead><tr><th></th><th>Energia do dia (kWh)</th><th>Pico (kW)</th><th>Hora do pico</th><th>Perda por sombra</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
@@ -133,7 +133,7 @@ details{font-size:.82rem;color:#333;margin-top:8px}details a{color:#1f3b63}
 <h2 style="margin-top:16px">Balanço mensal <span class="est">· base:
 <select id="cbase"><option value="pv">PVGIS (dias reais de 2016; mais realista)</option><option value="cs">céu limpo (limite superior)</option></select></span></h2>
 <div class="tw"><table id="tcons"><thead><tr><th>Mês</th><th>Produção (kWh)</th><th>Consumo (kWh)</th><th>Autoconsumo (kWh)</th><th>Autoconsumo (%)</th><th>Autossuficiência (%)</th><th>Exportado (kWh)</th><th>Compra à rede (kWh)</th></tr></thead><tbody></tbody></table></div>
-<div class="nota">Autoconsumo = produção solar aproveitada (consumida diretamente ou guardada na bateria) ÷ produção. Autossuficiência = consumo coberto por energia solar (direta ou via bateria; a energia que a bateria foi buscar à rede não conta) ÷ consumo. Custo = (compra em vazio × 0,10 + compra fora de vazio × 0,17 + potência contratada 1 €/dia) × 1,23 − venda × 0,04. O gráfico mostra das 5 h às 22 h; os totais incluem as 24 h.
+<div class="nota">Autoconsumo = produção solar aproveitada (consumida diretamente ou guardada na bateria) ÷ produção. Autossuficiência = consumo coberto por energia solar (direta ou via bateria; a energia que a bateria foi buscar à rede não conta) ÷ consumo. Custo = (compra em vazio × 0,10 + compra fora de vazio × 0,17 + potência contratada 1 €/dia) × 1,23 − venda × 0,04. Os gráficos mostram as 24 h (00:00–24:00).
 <b>Céu limpo</b> é um limite superior (todos os dias limpos). <b>PVGIS (dias reais de 2016)</b> mantém a forma do dia limpo de cada mês mas multiplica cada dia por um fator que segue a irradiação diária real de 2016 (PVGIS-SARAH, o ano 2005–2020 mais próximo da média), normalizado para que cada mês some a produção mensal PVGIS típica (24 478 kWh/ano sem limite de inversor). A forma horária de um dia nublado é aproximada pela do dia limpo. Os totais anuais e mensais vêm de uma simulação sequencial de 365 dias (a bateria carrega o estado de carga de um dia para o seguinte).</div>
 </div>
 <div class="card" id="ctar">
@@ -230,7 +230,7 @@ function rowShadow(r,alt,az){const s=sunVec(alt,az);const sz=Math.max(s.sz,0.02)
 function interp(xs,ys,t){if(t<xs[0]||t>xs[xs.length-1])return null;let lo=0,hi=xs.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(xs[m]<=t)lo=m;else hi=m}
  const f=(t-xs[lo])/((xs[hi]-xs[lo])||1);return ys[lo]+(ys[hi]-ys[lo])*f}
 //#PURE-END
-const W=1000,H=410,L=62,R=20,T=18,B=48,X0=5,X1=22;
+const W=1000,H=410,L=62,R=20,T=18,B=48,X0=0,X1=24;
 let YMAX=0;D.forEach(d=>{d.p0.forEach((v,i)=>{YMAX=Math.max(YMAX,v+d.p1[i])})});YMAX=Math.ceil(YMAX/2)*2+2;
 const sx=x=>L+(x-X0)/(X1-X0)*(W-L-R), sy=y=>H-B-y/YMAX*(H-T-B);
 const NS='http://www.w3.org/2000/svg', g=document.getElementById('g');
@@ -342,7 +342,9 @@ function drawPlan(){
  sh0.replaceChildren();sh1.replaceChildren();pn0.replaceChildren();pn1.replaceChildren();dyn.replaceChildren();
  const alt=interp(d.x,d.alt,t),az=interp(d.x,d.az,t);
  if(alt===null||alt<=0){drawPanels(pn0,GEO.pan0,null,MP0);drawPanels(pn1,GEO.pan1,null,MP1);
-  const e=pel('text',{x:PW/2,y:30,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#555'},dyn);e.textContent=hhmm(t)+' · sol abaixo do horizonte (sem produção)';return}
+  pel('rect',{x:0,y:0,width:PW,height:PHt,fill:'#0d1b3a','fill-opacity':.45},dyn);
+  pel('rect',{x:PW/2-330,y:10,width:660,height:30,rx:8,fill:'#fff','fill-opacity':.95,stroke:'#0d1b3a'},dyn);
+  const e=pel('text',{x:PW/2,y:31,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#0d1b3a'},dyn);e.textContent='🌙 noite · '+hhmm(t)+' ('+d.tz+') · sol abaixo do horizonte, sem produção nem sombras';return}
  const a=alt*Math.PI/180;
  // sombras
  for(const o of GEO.obs0){const isL=o[4]>1;pel('polygon',{points:poly(boxShadow(o,a,az)),fill:isL?'#3b6fb6':'#ef8a1c','fill-opacity':isL?.42:.5},sh0)}
@@ -744,9 +746,9 @@ function stop(){if(timer){clearInterval(timer);timer=null;pb.textContent='▶ Re
 sel.onchange=e=>{stop();show(+e.target.value)};document.getElementById('rng').oninput=e=>{stop();show(+e.target.value)};
 const trng=document.getElementById('trng');
 trng.oninput=e=>{tSel=+e.target.value/60;tHover=null;update()};
-function setTSel(t){tSel=Math.round(Math.min(22,Math.max(5,t))*12)/12;trng.value=Math.round(tSel*60);}
+function setTSel(t){tSel=Math.round(Math.min(24,Math.max(0,t))*12)/12;trng.value=Math.round(tSel*60);}
 const STEP=0.25,TICK=220;
-const tStart=i=>Math.ceil(hm(D[i].nascer)*12)/12,tEnd=i=>hm(D[i].por);
+const tStart=i=>0,tEnd=i=>24;   // v7.1: dia completo 00:00–24:00
 function tick(){if(tSel+STEP>tEnd(mIdx)+1e-6){const n=(mIdx+1)%12;setTSel(tStart(n));show(n)}else{setTSel(tSel+STEP);update()}}
 pb.onclick=()=>{if(timer){stop();return}pb.textContent='⏸ Pausa';tHover=null;
  if(tSel<tStart(mIdx)-1e-6||tSel>=tEnd(mIdx)-1e-6)setTSel(tStart(mIdx));update();timer=setInterval(tick,TICK)};
