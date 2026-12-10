@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Produção solar por mês e sombras · Casa Azeitão</title>
+<title>Produção solar por mês, sombras e limite do inversor · Casa Azeitão</title>
 <style>
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f7f9;color:#222}
 .wrap{max-width:1100px;margin:0 auto;padding:18px}
@@ -23,6 +23,14 @@ td,th{border:1px solid #ddd;padding:4px 10px;text-align:right}th{background:#1f3
 .trow{display:flex;gap:12px;align-items:center;margin:6px 0 2px}.trow label{font-weight:600;min-width:150px}
 h2{font-size:1.05rem;margin:0 0 6px}
 .cbar{display:inline-block;width:140px;height:12px;vertical-align:middle;border:1px solid #666;background:linear-gradient(90deg,#1a9850,#fee08b,#a50026)}
+.clipbox{background:#fff4f2;border:1px solid #e3b5ac;border-radius:8px;padding:8px 12px;font-size:.92rem;margin:8px 0;line-height:1.45}
+.clipbox.off{background:#f4f6f9;border-color:#d5dbe3;color:#444}
+.invrow label{font-weight:600}
+.invrow select{max-width:100%}
+tr.sel td{background:#fff3c4}tr.clk{cursor:pointer}tr.clk:hover td{background:#eef3fa}
+.tw{overflow-x:auto}
+details{font-size:.82rem;color:#333;margin-top:8px}details a{color:#1f3b63}
+.leg .cl{display:none}.leg.capon .cl{display:inline}
 </style></head><body><div class="wrap">
 <h1>Produção solar e sombras (dia 21 de cada mês, céu limpo) · Azeitão, 38,5° N</h1>
 <div class="sub">Painéis DMEGC DM640G12RT-B66HSW 640 W · potência AC em kW · hora legal de Portugal · passe o rato (ou toque) no gráfico para ver a hora na planta</div>
@@ -31,12 +39,24 @@ h2{font-size:1.05rem;margin:0 0 6px}
 <select id="sel"></select>
 <input id="rng" type="range" min="0" max="11" step="1" value="5" aria-label="Mês">
 <span id="mes"></span></div>
+<div class="ctl invrow"><label for="inv">Inversor:</label><select id="inv" aria-label="Inversor (limite de potência AC)"></select><span id="invinfo" class="nota" style="margin:0"></span></div>
 <div class="leg"><span><i style="background:#d62728"></i>Piso 0 · 17 × 640 W retrato, 30°, SSE (10,88 kWp), com sombras</span>
 <span><i style="background:#1f77b4"></i>Piso 1 L · 9 × 640 W retrato, 10°, poente (5,76 kWp)</span>
-<span><i style="background:#333"></i>Total</span></div>
+<span><i style="background:#333"></i>Total</span>
+<span class="cl"><i style="background:repeating-linear-gradient(90deg,#d9534f 0 3px,transparent 3px 5px);height:3px"></i>produção bruta (sem limite)</span>
+<span class="cl"><b style="background:#f5c6c2;border-color:#d9534f"></b>energia cortada pelo inversor (clipping)</span></div>
 <svg id="g" viewBox="0 0 1000 470" role="img" aria-label="Gráfico de potência"></svg>
 <div class="trow"><label for="trng">Hora legal: <span id="tlab">15:00</span></label><input id="trng" type="range" min="300" max="1320" step="5" value="900"></div>
+<div id="clipbox" class="clipbox off"></div>
 <table><thead><tr><th></th><th>Energia do dia (kWh)</th><th>Pico (kW)</th><th>Hora do pico</th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+<div class="card">
+<h2>Resumo mensal e anual com o limite do inversor <span style="font-weight:400;font-size:.85rem">· estimativa (céu limpo)</span></h2>
+<div class="tw"><table id="tmes"><thead><tr><th>Mês (dia 21 × n.º de dias)</th><th>Produção bruta (kWh/mês)</th><th>Produção com limite (kWh/mês)</th><th>Cortado (kWh/mês)</th><th>Cortado (%)</th></tr></thead><tbody></tbody></table></div>
+<h2 style="margin-top:16px">Comparação de inversores <span style="font-weight:400;font-size:.85rem">· corte anual estimado (céu limpo) · clique numa linha para a escolher</span></h2>
+<div class="tw"><table id="tinv"><thead><tr><th>Inversor</th><th>Potência AC nominal</th><th>Cortado (kWh/ano)</th><th>% da produção anual de céu limpo</th><th>% de 24 478 kWh/ano</th></tr></thead><tbody></tbody></table></div>
+<div class="nota">Estimativa (céu limpo): energia cortada do dia 21 de cada mês × número de dias do mês, somada ao ano. É um <b>limite superior</b>: num ano real há dias nublados em que o inversor não chega ao limite, por isso o corte real será menor. A produção anual de céu limpo deste modelo (<span id="tcs"></span> kWh) é superior à estimativa PVGIS de 24 478 kWh/ano (que já inclui nebulosidade), por isso o corte é mostrado em relação a ambas.</div>
+<details><summary>Fontes das potências nominais AC (fichas técnicas dos fabricantes)</summary><ul id="fontes" style="margin:6px 0 0 18px;padding:0"></ul></details>
 </div>
 <div class="card">
 <h2>Planta (vista de cima) à hora selecionada</h2>
@@ -51,7 +71,8 @@ h2{font-size:1.05rem;margin:0 0 6px}
 </div>
 <div class="card"><div class="nota" style="margin-top:0">Pressupostos: céu limpo modelo Ineichen (pvlib, turbidez de Linke climatológica), transposição Hay-Davies, albedo 0,20, passo de 2 min;
 sombras calculadas (filas, L/parede de 3,10 m a poente, platibandas de 25 cm × 0,50 m) só na radiação direta, aproximação linear por área (a planta usa os mesmos 40 pontos de amostra por painel do cálculo em Python);
-potência AC = kWp × irradiância útil / 1000 × (1 − 0,14) (perdas de sistema 14 %), sem correção de temperatura (picos de verão ligeiramente sobrestimados).
+potência AC = kWp × irradiância útil / 1000 × (1 − 0,14) (perdas de sistema 14 %, que já incluem o rendimento do inversor), sem correção de temperatura (picos de verão ligeiramente sobrestimados).
+<br><b>Limite do inversor:</b> o corte (clipping) é aplicado à potência AC total (piso 0 + piso 1 L) com a potência nominal AC da ficha técnica de cada inversor (não a potência aparente máxima, que é cerca de 10 % superior em vários modelos, pelo que o corte mostrado é ligeiramente pessimista). Como as perdas de 14 % já incluem o inversor, não se aplica nova correção de rendimento. Quando há corte, a redução é repartida proporcionalmente pelos dois pisos. Não se considera o limite de injeção na rede, a bateria nem o consumo da casa (que podem absorver parte do excedente) nem o sobredimensionamento por MPPT.
 Medidas interiores; bordo inferior dos painéis a 0,10 m; obstáculos exteriores (vizinhos, árvores) não considerados. Mudança de hora: horário de verão (WEST, UTC+1) de 29 de março a 25 de outubro de 2026; resto do ano WET (UTC+0).<br>
 <span class="conf">A CONFIRMAR: altura das platibandas (0,50 m) e acesso à cobertura.</span></div></div>
 </div>
@@ -111,25 +132,35 @@ el('text',{x:16,y:(T+H-B)/2,'text-anchor':'middle','font-size':13,fill:'#333',tr
 const sr=el('line',{y1:T,y2:H-B,stroke:'#e6a700','stroke-dasharray':'5 4','stroke-width':1.5}), ss=el('line',{y1:T,y2:H-B,stroke:'#e6a700','stroke-dasharray':'5 4','stroke-width':1.5});
 const HALO={'paint-order':'stroke',stroke:'#fff','stroke-width':3};const srt=el('text',Object.assign({'font-size':12,fill:'#a77800','text-anchor':'middle'},HALO)), sst=el('text',Object.assign({'font-size':12,fill:'#a77800','text-anchor':'middle'},HALO));
 const area=el('path',{fill:'#888','fill-opacity':0.15,stroke:'none'});
+const gdefs=el('defs',{});const chp=el('pattern',{id:'clipHatch',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},gdefs);el('rect',{width:6,height:6,fill:'#f9dedb'},chp);el('line',{x1:0,y1:0,x2:0,y2:6,stroke:'#d9534f','stroke-width':1.6},chp);
+const clipArea=el('path',{fill:'url(#clipHatch)',stroke:'none',display:'none'});
+const rawLn=el('path',{fill:'none',stroke:'#d9534f','stroke-width':1.6,'stroke-dasharray':'3 3',display:'none'});
+const capLn=el('line',{x1:L,x2:W-R,stroke:'#b00020','stroke-width':1.6,'stroke-dasharray':'8 5',display:'none'});
+const capTx=el('text',Object.assign({'font-size':13,'font-weight':700,fill:'#b00020','text-anchor':'end',x:W-R-6},HALO));capTx.setAttribute('display','none');
 const C={t:'#333',p0:'#d62728',p1:'#1f77b4'};
 const ln={t:el('path',{fill:'none',stroke:C.t,'stroke-width':2.6}),p0:el('path',{fill:'none',stroke:C.p0,'stroke-width':2.3}),p1:el('path',{fill:'none',stroke:C.p1,'stroke-width':2.3})};
 const dot={t:el('circle',{r:5,fill:C.t}),p0:el('circle',{r:5,fill:C.p0}),p1:el('circle',{r:5,fill:C.p1})};
-const box=el('g',{});el('rect',{x:L+10,y:T+8,width:330,height:96,fill:'#fff',stroke:'#aaa',rx:6,opacity:.95},box);
-const bt=[0,1,2,3].map(i=>el('text',{x:L+20,y:T+28+i*21,'font-size':13.5,fill:i==3?'#a77800':'#222'},box));
+const box=el('g',{});const boxRect=el('rect',{x:L+10,y:T+8,width:330,height:96,fill:'#fff',stroke:'#aaa',rx:6,opacity:.95},box);
+const bt=[0,1,2,3,4].map(i=>el('text',{x:L+20,y:T+28+i*21,'font-size':13.5,fill:i==3?'#a77800':(i==4?'#b00020':'#222')},box));
 // cursor
 const cur_g=el('g',{});const cl=el('line',{y1:T,y2:H-B,stroke:'#555','stroke-width':1.4},cur_g);
 const cd={p0:el('circle',{r:5.5,fill:C.p0,stroke:'#fff','stroke-width':2},cur_g),p1:el('circle',{r:5.5,fill:C.p1,stroke:'#fff','stroke-width':2},cur_g),t:el('circle',{r:5.5,fill:C.t,stroke:'#fff','stroke-width':2},cur_g)};
 const cb=el('rect',{width:178,height:84,fill:'#fff',stroke:'#555',rx:6,opacity:.96},cur_g);
-const ct=[0,1,2,3].map(i=>el('text',{'font-size':13,'font-weight':i==3?700:600,fill:[C.p0,C.p1,C.t,'#222'][i]},cur_g));
+const ct=[0,1,2,3,4].map(i=>el('text',{'font-size':13,'font-weight':i>=3?700:600,fill:[C.p0,C.p1,C.t,'#222','#222'][i]},cur_g));
 const hit=el('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:'transparent'});
 const N=520,GX=Array.from({length:N},(_,i)=>X0+i*(X1-X0)/(N-1));
 function grid(d){const o={p0:[],p1:[],t:[]};let j=0;for(const x of GX){if(x<d.x[0]||x>d.x[d.x.length-1]){o.p0.push(0);o.p1.push(0);o.t.push(0);continue}
  while(j<d.x.length-2&&d.x[j+1]<x)j++;const f=(x-d.x[j])/(d.x[j+1]-d.x[j]||1);const a=d.p0[j]+(d.p0[j+1]-d.p0[j])*f,b=d.p1[j]+(d.p1[j+1]-d.p1[j])*f;o.p0.push(a);o.p1.push(b);o.t.push(a+b)}return o}
 const G=D.map(grid);
 let cur=G[5].p0.map((_,i)=>({p0:G[5].p0[i],p1:G[5].p1[i],t:G[5].t[i]}));let st={sr:hm(D[5].nascer),ss:hm(D[5].por)};
-function path(k){return GX.map((x,i)=>(i?'L':'M')+sx(x).toFixed(1)+' '+sy(cur[i][k]).toFixed(1)).join('')}
+function capv(o,k){const t=o.t;if(cap===null||t<=cap)return o[k];return o[k]*cap/t}
+function path(k){return GX.map((x,i)=>(i?'L':'M')+sx(x).toFixed(1)+' '+sy(capv(cur[i],k)).toFixed(1)).join('')}
+function pathRaw(){return GX.map((x,i)=>(i?'L':'M')+sx(x).toFixed(1)+' '+sy(cur[i].t).toFixed(1)).join('')}
+function clipPath(){const top=GX.map((x,i)=>(i?'L':'M')+sx(x).toFixed(1)+' '+sy(cur[i].t).toFixed(1)).join('');
+ const bot=GX.map((x,i)=>[x,Math.min(cur[i].t,cap)]).reverse().map(([x,v])=>'L'+sx(x).toFixed(1)+' '+sy(v).toFixed(1)).join('');return top+bot+'Z'}
 function render(){for(const k of ['t','p0','p1'])ln[k].setAttribute('d',path(k));
  area.setAttribute('d',path('t')+`L${sx(X1)} ${sy(0)}L${sx(X0)} ${sy(0)}Z`);
+ if(cap!==null){rawLn.setAttribute('d',pathRaw());clipArea.setAttribute('d',clipPath())}
  sr.setAttribute('x1',sx(st.sr));sr.setAttribute('x2',sx(st.sr));ss.setAttribute('x1',sx(st.ss));ss.setAttribute('x2',sx(st.ss));
  srt.setAttribute('x',sx(st.sr));srt.setAttribute('y',H-B-6);sst.setAttribute('x',sx(st.ss));sst.setAttribute('y',H-B-6)}
 // ---------- planta ----------
@@ -211,7 +242,8 @@ function drawPlan(){
  const t1=pel('text',{x:lx,y:ty,'font-size':13,'font-weight':700,fill:'#7a5600','text-anchor':anc},dyn);t1.textContent=`Sol: azimute ${Math.round(az)}° (${cardin[Math.round(az/22.5)%16]}) · elevação ${fmt(alt,1)}°`;
  // título e kW
  const p0v=interp(d.x,d.p0,t)||0,p1v=interp(d.x,d.p1,t)||0;
- const hd=pel('text',{x:PW/2,y:18,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#222'},dyn);hd.textContent=`21 de ${d.mes} · ${hhmm(t)} (${d.tz}) · Piso 0: ${fmt(p0v,2)} kW · Piso 1 L: ${fmt(p1v,2)} kW · Total: ${fmt(p0v+p1v,2)} kW`;
+ const hd=pel('text',{x:PW/2,y:18,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#222'},dyn);const kk=(cap!==null&&p0v+p1v>cap)?cap/(p0v+p1v):1;
+ hd.textContent=`21 de ${d.mes} · ${hhmm(t)} (${d.tz}) · Piso 0: ${fmt(p0v*kk,2)} kW · Piso 1 L: ${fmt(p1v*kk,2)} kW · Total: ${fmt((p0v+p1v)*kk,2)} kW`+(kk<1?` · cortado ${fmt((p0v+p1v)*(1-kk),2)} kW`:'');
  const f=(m)=>m===null?'sem sol direto nos painéis':'à sombra em média: '+fmt(m*100,0)+' %';
  const s0=pel('text',{x:PX(6.2),y:38,'text-anchor':'middle','font-size':12.5,fill:'#a50026'},dyn);s0.textContent='Piso 0 — '+f(m0);
  const s1=pel('text',{x:PX(-5.5),y:38,'text-anchor':'middle','font-size':12.5,fill:'#a50026'},dyn);s1.textContent='Piso 1 L — '+f(m1);
@@ -219,36 +251,112 @@ function drawPlan(){
 const mk3=pel('marker',{id:'ah3',markerUnits:'userSpaceOnUse',markerWidth:12,markerHeight:12,refX:9,refY:6,orient:'auto'},defs);pel('path',{d:'M0 0L12 6L0 12Z',fill:'#c58b00'},mk3);
 // ---------- cursor no gráfico ----------
 function drawCursor(){const d=D[mIdx],t=tEff(),X=sx(t);cl.setAttribute('x1',X);cl.setAttribute('x2',X);
- const a=interp(d.x,d.p0,t),b=interp(d.x,d.p1,t);const v0=a===null?0:a,v1=b===null?0:b,vt=v0+v1;
+ const a=interp(d.x,d.p0,t),b=interp(d.x,d.p1,t);const r0=a===null?0:a,r1=b===null?0:b,rt=r0+r1;
+ const k=(cap!==null&&rt>cap)?cap/rt:1;const v0=r0*k,v1=r1*k,vt=rt*k,cut=rt-vt;
  cd.p0.setAttribute('cx',X);cd.p0.setAttribute('cy',sy(v0));cd.p1.setAttribute('cx',X);cd.p1.setAttribute('cy',sy(v1));cd.t.setAttribute('cx',X);cd.t.setAttribute('cy',sy(vt));
- const right=X>W*0.62,bx=right?X-190:X+12,by=T+112>H?T:T+8+0;
- const byy=Math.max(T+4,Math.min(sy(vt)-30,H-B-92));cb.setAttribute('x',bx);cb.setAttribute('y',byy);
- const vals=[`Piso 0: ${fmt(v0,2)} kW`,`Piso 1 L: ${fmt(v1,2)} kW`,`Total: ${fmt(vt,2)} kW`,hhmm(t)+' ('+d.tz+')'];
- ct.forEach((e,i)=>{e.setAttribute('x',bx+10);e.setAttribute('y',byy+20+i*20);e.textContent=vals[i]})}
+ const bh=cap===null?84:104;cb.setAttribute('height',bh);
+ const right=X>W*0.62,bx=right?X-190:X+12;
+ const byy=Math.max(T+4,Math.min(sy(vt)-30,H-B-bh-8));cb.setAttribute('x',bx);cb.setAttribute('y',byy);
+ const tl=hhmm(t)+' ('+d.tz+')';
+ const vals=cap===null?[`Piso 0: ${fmt(v0,2)} kW`,`Piso 1 L: ${fmt(v1,2)} kW`,`Total: ${fmt(vt,2)} kW`,tl,'']:[`Piso 0: ${fmt(v0,2)} kW`,`Piso 1 L: ${fmt(v1,2)} kW`,`Total: ${fmt(vt,2)} kW`,cut>0.005?`Cortado: ${fmt(cut,2)} kW`:'Sem corte',tl];
+ ct.forEach((e,i)=>{e.setAttribute('x',bx+10);e.setAttribute('y',byy+20+i*20);e.textContent=vals[i];if(i==3)e.setAttribute('fill',cap===null?'#222':(cut>0.005?'#b00020':'#666'))})}
 function update(){drawCursor();drawPlan();document.getElementById('tlab').textContent=hhmm(tSel)}
+// ---------- inversor / limite AC ----------
+// Potência nominal AC (W) lida nas fichas técnicas dos fabricantes (verificadas em dez/2026):
+//  FoxESS H3 Pro 15/20 kW: https://www.fox-ess.com/Public/Uploads/uploadfile/files/20260612/ENH3PRODatasheetV2.720260605.pdf (Nominal AC Power 15000/20000 VA)
+//  Deye SUN-8K/12K-SG04LP3-EU: https://www.deyeinverter.com/deyeinverter/2025/05/29/%E3%80%90b%E3%80%91datasheet_sun-5-12k-sg04lp3_30240102200948_20250520_en.pdf (Rated AC Output Active Power 8000/12000 W)
+//  Huawei SUN2000-10KTL-M1: https://solar.huawei.com/-/media/Solar/attachment/pdf/in/datasheet/SUN2000-5_10KTL-M1.pdf (Rated output power 10,000 W; max. aparente 11 000 VA)
+//  Solis S6-EH3P10K-H-EU / 12K-EU(21A): https://www.solisinverters.com/dataFile/402880eda0d2ee6a01a1d003f44c0f66 (Rated output power 10 kW / 12 kW)
+//  SolaX X3-Hybrid G4 10.0/12.0/15.0-D: https://www.solaxpower.com/uploads/file/solax-x3-hybrid-g4-datasheet-en.pdf (Rated output power 10/12/15 kW)
+const FOX='https://www.fox-ess.com/Public/Uploads/uploadfile/files/20260612/ENH3PRODatasheetV2.720260605.pdf',
+ DEYE='https://www.deyeinverter.com/deyeinverter/2025/05/29/%E3%80%90b%E3%80%91datasheet_sun-5-12k-sg04lp3_30240102200948_20250520_en.pdf',
+ HUAWEI='https://solar.huawei.com/-/media/Solar/attachment/pdf/in/datasheet/SUN2000-5_10KTL-M1.pdf',
+ SOLIS='https://www.solisinverters.com/dataFile/402880eda0d2ee6a01a1d003f44c0f66',
+ SOLAX='https://www.solaxpower.com/uploads/file/solax-x3-hybrid-g4-datasheet-en.pdf';
+const INV=[
+ {id:'none',nome:'Sem limite (produção bruta)',kw:null},
+ {id:'deye8',nome:'Deye SUN-8K-SG04LP3-EU',kw:8,url:DEYE},
+ {id:'hw10',nome:'Huawei SUN2000-10KTL-M1',kw:10,url:HUAWEI},
+ {id:'solis10',nome:'Solis S6-EH3P10K-H-EU',kw:10,url:SOLIS},
+ {id:'solax10',nome:'SolaX X3-Hybrid G4 10.0-D',kw:10,url:SOLAX},
+ {id:'deye12',nome:'Deye SUN-12K-SG04LP3-EU',kw:12,url:DEYE},
+ {id:'solis12',nome:'Solis S6-EH3P12K-H-EU (21A)',kw:12,url:SOLIS},
+ {id:'solax12',nome:'SolaX X3-Hybrid G4 12.0-D',kw:12,url:SOLAX},
+ {id:'fox15',nome:'FoxESS H3 Pro 15 kW',kw:15,url:FOX},
+ {id:'solax15',nome:'SolaX X3-Hybrid G4 15.0-D',kw:15,url:SOLAX},
+ {id:'fox20',nome:'FoxESS H3 Pro 20 kW',kw:20,url:FOX}];
+const DIAS=[31,28,31,30,31,30,31,31,30,31,30,31],PVGIS=24478;
+let cap=null,invId='none';
+const fint=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+const SC_={};
+function stats(i,c){const key=i+'|'+c;if(SC_[key])return SC_[key];const d=D[i],dt=2/60;
+ let E0=0,E1=0,Et=0,Ec=0,f=null,l=null,p0=[0,0],p1=[0,0],pt=[0,0];
+ for(let j=0;j<d.x.length;j++){const a=d.p0[j],b=d.p1[j],t=a+b,k=(c!==null&&t>c)?c/t:1;
+  E0+=a*k;E1+=b*k;Et+=t*k;if(k<1){Ec+=t-c;if(f===null)f=d.x[j];l=d.x[j]}
+  if(a*k>p0[0]+1e-9)p0=[a*k,d.x[j]];if(b*k>p1[0]+1e-9)p1=[b*k,d.x[j]];if(t*k>pt[0]+1e-9)pt=[t*k,d.x[j]]}
+ let S;
+ if(f===null)S={E0:d.E0,E1:d.E1,Et:d.Et,Ecl:0,pk0:d.pk0,pk1:d.pk1,pkt:d.pkt,rng:null};
+ else{const fx=v=>[Math.round(v[0]*100)/100,hhmm(v[1])];S={E0:E0*dt,E1:E1*dt,Et:Et*dt,Ecl:Ec*dt,pk0:fx(p0),pk1:fx(p1),pkt:[c,hhmm((f+l)/2)],rng:hhmm(f)+'–'+hhmm(l)}}
+ return SC_[key]=S}
+function annual(c){let cl=0,br=0;for(let i=0;i<12;i++){cl+=stats(i,c).Ecl*DIAS[i];br+=D[i].Et*DIAS[i]}return{cl,br}}
+function capLabel(){return cap===null?'':'Limite AC '+fmt(cap,0)+' kW'}
+function refreshStats(i){const d=D[i],S=stats(i,cap);
+ bt[0].textContent=`Piso 0: ${fmt(S.E0,1)} kWh · pico ${fmt(S.pk0[0],2)} kW às ${S.pk0[1]}`;
+ bt[1].textContent=`Piso 1 L: ${fmt(S.E1,1)} kWh · pico ${fmt(S.pk1[0],2)} kW às ${S.pk1[1]}`;
+ bt[2].textContent=`Total: ${fmt(S.Et,1)} kWh · pico ${fmt(S.pkt[0],2)} kW `+(S.rng?'entre '+S.rng:'às '+S.pkt[1]);
+ bt[3].textContent=`Sol: ${d.nascer} – ${d.por} (${d.tz})`;
+ const on=cap!==null;bt[4].textContent=on?(S.Ecl>0?`Cortado no dia: ${fmt(S.Ecl,1)} kWh (${fmt(S.Ecl/d.Et*100,1)} %)`:'Cortado no dia: 0 kWh (sem corte)'):'';
+ boxRect.setAttribute('height',on?118:96);boxRect.setAttribute('width',on?(S.rng?362:340):330);
+ const rows=[['Piso 0',S.E0,S.pk0],['Piso 1 L',S.E1,S.pk1],['Total'+(on?' (com limite)':''),S.Et,S.pkt]];
+ document.getElementById('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1],1)}</td><td>${fmt(r[2][0],2)}</td><td>${r[0]=='Total (com limite)'&&S.rng?S.rng:r[2][1]}</td></tr>`).join('')+(on?`<tr><td style="color:#b00020">Cortado (clipping)</td><td style="color:#b00020">${fmt(S.Ecl,1)} (${fmt(S.Ecl/d.Et*100,1)} %)</td><td colspan="2" style="text-align:left;color:#666">bruto: ${fmt(d.Et,1)} kWh · pico bruto ${fmt(d.pkt[0],2)} kW às ${d.pkt[1]}</td></tr>`:'');
+ const cb=document.getElementById('clipbox');
+ if(!on){cb.className='clipbox off';cb.textContent='Sem limite de inversor: curvas de produção bruta. Escolha um inversor acima para ver o corte (clipping) ao limite da sua potência AC.'}
+ else{const A=annual(cap);cb.className='clipbox';
+  cb.innerHTML=`<b>${INV.find(v=>v.id==invId).nome} · ${capLabel()}</b><br>`+
+   `<b>Dia 21 de ${d.mes}:</b> produção bruta ${fmt(d.Et,1)} kWh → com limite ${fmt(S.Et,1)} kWh · cortado <b>${fmt(S.Ecl,1)} kWh (${fmt(S.Ecl/d.Et*100,1)} %)</b>`+(S.rng?` (corte entre as ${S.rng})`:'')+`<br>`+
+   `<b>Ano (estimativa, céu limpo):</b> cortado <b>${fint(A.cl)} kWh/ano</b> = ${fmt(A.cl/A.br*100,1)} % da produção anual de céu limpo (${fint(A.br)} kWh) · ${fmt(A.cl/PVGIS*100,1)} % de ${fint(PVGIS)} kWh/ano (PVGIS).<br>`+
+   `<span style="color:#666">Limite superior: assume céu limpo todos os dias; num ano real, com nuvens, o corte é menor.</span>`}
+ buildResumo()}
+function buildResumo(){
+ const sel=mIdx;let tb=0,tp=0,tc=0;
+ const rows=D.map((d,i)=>{const S=stats(i,cap),n=DIAS[i],br=d.Et*n,cl=S.Ecl*n;tb+=br;tc+=cl;tp+=br-cl;
+  return `<tr${i==sel?' class="sel"':''}><td>${d.mes.charAt(0).toUpperCase()+d.mes.slice(1)} (${fmt(d.Et,1)} × ${n})</td><td>${fint(br)}</td><td>${fint(br-cl)}</td><td>${cap===null?'–':fint(cl)}</td><td>${cap===null?'–':fmt(cl/br*100,1)}</td></tr>`});
+ rows.push(`<tr style="font-weight:700"><td>Ano (estimativa, céu limpo)</td><td>${fint(tb)}</td><td>${fint(tp)}</td><td>${cap===null?'–':fint(tc)}</td><td>${cap===null?'–':fmt(tc/tb*100,1)}</td></tr>`);
+ document.querySelector('#tmes tbody').innerHTML=rows.join('');
+ document.getElementById('tcs').textContent=fint(tb);
+ document.querySelector('#tinv tbody').innerHTML=INV.filter(v=>v.kw!==null).map(v=>{const A=annual(v.kw);
+  return `<tr class="clk${v.id==invId?' sel':''}" data-id="${v.id}"><td>${v.nome}</td><td>${v.kw} kW</td><td>${fint(A.cl)}</td><td>${fmt(A.cl/A.br*100,1)} %</td><td>${fmt(A.cl/PVGIS*100,1)} %</td></tr>`}).join('');
+ document.querySelectorAll('#tinv tr.clk').forEach(r=>r.onclick=()=>{applyInv(r.dataset.id);window.scrollTo({top:0,behavior:'smooth'})})}
+function placeDots(){const S=stats(mIdx,cap),pk={p0:S.pk0,p1:S.pk1,t:S.pkt};for(const k in dot){dot[k].setAttribute('cx',sx(hm(pk[k][1])));dot[k].setAttribute('cy',sy(pk[k][0]))}}
+function applyInv(id){const v=INV.find(x=>x.id==id)||INV[0];invId=v.id;cap=v.kw;document.getElementById('inv').value=v.id;
+ const on=cap!==null,vis=on?'inline':'none';
+ for(const e of [rawLn,clipArea])e.setAttribute('display',on?'inline':'none');
+ document.querySelector('#g').closest('.card').querySelector('.leg').classList.toggle('capon',on);
+ if(on&&cap<YMAX){capLn.setAttribute('y1',sy(cap));capLn.setAttribute('y2',sy(cap));capLn.setAttribute('display','inline');capTx.setAttribute('y',sy(cap)-6);capTx.textContent=capLabel()}
+ else{capLn.setAttribute('display','none');if(on){capTx.setAttribute('y',T+14);capTx.textContent=capLabel()+' (acima da escala do gráfico: sem corte)'}}
+ capTx.setAttribute('display',on?'inline':'none');
+ document.getElementById('invinfo').innerHTML=on?`Potência nominal AC: <b>${cap} kW</b> · <a href="${v.url}" target="_blank" rel="noopener">ficha técnica</a>`:'Produção bruta (sem limite de potência AC).';
+ refreshStats(mIdx);render();placeDots();update()}
+const isel=document.getElementById('inv');INV.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.kw===null?v.nome:`${v.nome} · ${v.kw} kW AC`;isel.appendChild(o)});
+isel.onchange=e=>applyInv(e.target.value);
+document.getElementById('fontes').innerHTML=INV.filter(v=>v.kw!==null).map(v=>`<li>${v.nome}: ${v.kw} kW (potência nominal AC) — <a href="${v.url}" target="_blank" rel="noopener">${v.url.replace(/^https?:\/\//,'').slice(0,70)}…</a></li>`).join('');
 // ---------- mês ----------
 let anim=null;
 function show(i,instant){mIdx=i;const d=D[i],tg=G[i];document.getElementById('sel').value=i;document.getElementById('rng').value=i;
  document.getElementById('mes').textContent='21 de '+d.mes;
  xl.textContent='hora legal ('+d.tz+(d.tz=='WEST'?', UTC+1)':', UTC+0)');
  srt.textContent='nascer '+d.nascer;sst.textContent='pôr '+d.por;
- bt[0].textContent=`Piso 0: ${fmt(d.E0,1)} kWh · pico ${fmt(d.pk0[0],2)} kW às ${d.pk0[1]}`;
- bt[1].textContent=`Piso 1 L: ${fmt(d.E1,1)} kWh · pico ${fmt(d.pk1[0],2)} kW às ${d.pk1[1]}`;
- bt[2].textContent=`Total: ${fmt(d.Et,1)} kWh · pico ${fmt(d.pkt[0],2)} kW às ${d.pkt[1]}`;
- bt[3].textContent=`Sol: ${d.nascer} – ${d.por} (${d.tz})`;
- document.getElementById('tb').innerHTML=[['Piso 0',d.E0,d.pk0],['Piso 1 L',d.E1,d.pk1],['Total',d.Et,d.pkt]].map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1],1)}</td><td>${fmt(r[2][0],2)}</td><td>${r[2][1]}</td></tr>`).join('');
+ refreshStats(i);
  const from=cur.map(o=>({...o})),fs={...st},ts={sr:hm(d.nascer),ss:hm(d.por)};
- const pk={p0:d.pk0,p1:d.pk1,t:d.pkt};
- const place=()=>{for(const k in dot){dot[k].setAttribute('cx',sx(hm(pk[k][1])));dot[k].setAttribute('cy',sy(pk[k][0]))}};
  update();
  if(anim)cancelAnimationFrame(anim);
- if(instant){cur=tg.p0.map((_,j)=>({p0:tg.p0[j],p1:tg.p1[j],t:tg.t[j]}));st=ts;render();place();return}
+ if(instant){cur=tg.p0.map((_,j)=>({p0:tg.p0[j],p1:tg.p1[j],t:tg.t[j]}));st=ts;render();placeDots();return}
  for(const k in dot)dot[k].style.opacity=0;
  const t0=performance.now(),dur=650;
  const step=now=>{let u=Math.min(1,(now-t0)/dur);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
   cur=from.map((o,j)=>({p0:o.p0+(tg.p0[j]-o.p0)*u,p1:o.p1+(tg.p1[j]-o.p1)*u,t:o.t+(tg.t[j]-o.t)*u}));
   st={sr:fs.sr+(ts.sr-fs.sr)*u,ss:fs.ss+(ts.ss-fs.ss)*u};render();
-  if(u<1)anim=requestAnimationFrame(step);else{place();for(const k in dot)dot[k].style.opacity=1}};
+  if(u<1)anim=requestAnimationFrame(step);else{placeDots();for(const k in dot)dot[k].style.opacity=1}};
  anim=requestAnimationFrame(step)}
 const sel=document.getElementById('sel');D.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=d.mes.charAt(0).toUpperCase()+d.mes.slice(1);sel.appendChild(o)});
 let timer=null;const pb=document.getElementById('play');
@@ -267,4 +375,6 @@ hit.addEventListener('touchstart',tm,{passive:false});hit.addEventListener('touc
 window.__setState=(m,t)=>{stop();setTSel(t);tHover=null;show(m,true)};
 setTSel(15);show(5,true);
 const hm_=/m=(\d+)&t=([\d.]+)/.exec(location.hash);if(hm_)window.__setState(+hm_[1]-1,+hm_[2]);
+window.__setInv=id=>applyInv(id);
+const hi_=/inv=([a-z0-9]+)/.exec(location.hash);applyInv(hi_?hi_[1]:'none');
 </script></body></html>
