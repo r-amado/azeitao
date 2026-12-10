@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Produção solar, consumo, autoconsumo e bateria · Casa Azeitão</title>
+<title>Produção solar, consumo, autoconsumo, bateria e custos · Casa Azeitão (v7)</title>
 <style>
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f7f9;color:#222}
-.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.wrap{max-width:none;margin:0 auto;padding:10px 16px}
 h1{font-size:1.3rem;margin:0 0 4px}
 .sub{color:#555;font-size:.9rem;margin-bottom:12px}
 .card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;margin-bottom:14px}
@@ -42,16 +42,32 @@ details{font-size:.82rem;color:#333;margin-top:8px}details a{color:#1f3b63}
 .leg .pvl{display:none}.leg.pvon .pvl{display:inline}
 .tg{cursor:pointer;user-select:none}.tg.off{opacity:.35;text-decoration:line-through}
 .rd2{margin:4px 0 8px}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;align-items:start}
+.topRi{display:flex;flex-direction:column}.pcard{order:2}.g2card{order:1}
+@media(min-width:1200px){.top{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.topR{position:sticky;top:8px}.pcard{order:1}.g2card{order:2}
+ h1{font-size:1.15rem}.sub,.ver{font-size:.8rem;margin-bottom:6px;padding:5px 10px}.card{padding:10px}.leg{margin:4px 0;gap:4px 14px;font-size:.82rem}.ctl{margin-bottom:6px}
+ .nota{font-size:.78rem}body{font-size:14px}select{font-size:.9rem;padding:2px}button{padding:4px 12px;font-size:.92rem}.ctl{gap:8px 10px}#mes{font-size:1rem;min-width:130px}}
+@media(min-width:1200px) and (max-height:960px){.pcard .nota,.g2card .nota{display:none}.pcard .leg{margin:2px 0}.card{padding:8px}}
+.leg .gcl{display:none}.leg.gcon .gcl{display:inline}
+.ver{background:#eef6ee;border:1px solid #b9d7b9;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:12px;line-height:1.45}
+.ass{background:#f4f6f9;border:1px solid #d5dbe3;border-radius:8px;padding:8px 14px;font-size:.88rem;line-height:1.5;margin:6px 0 10px}
+.ass ul{margin:4px 0 4px 18px;padding:0}
+#tcost1 td:first-child,#tcost2 td:first-child{white-space:nowrap}
 </style></head><body><div class="wrap">
-<h1>Produção solar, consumo e bateria · Azeitão, 38,5° N</h1>
+<h1>Produção solar, consumo, bateria e custos · Azeitão, 38,5° N</h1>
+<div class="ver"><b>Versão v7 · 10 dez 2026.</b> Novidades: consumo da casa = <b>2 × o consumo real da casa atual (22 448 kWh/ano)</b>; tarifa bi-horária com custos em euros (com IVA) e venda do excedente a 0,04 €/kWh; bateria em módulos EP12 (0 / 2 / 3 / 4) com duas estratégias (S1 «só solar» e S3 «híbrido»); nova secção <a href="#ctar">«Tarifa, custos e retorno»</a>. Os gráficos e tabelas seguem a bateria e a estratégia escolhidas.</div>
 <div class="sub">Painéis DMEGC DM640G12RT-B66HSW 640 W · potência AC em kW · hora legal de Portugal · passe o rato (ou toque) no gráfico para ver a hora na planta · ▶ Reproduzir percorre as horas de cada dia (15 min) e avança mês a mês · curvas de produção: perfil solar do dia 21 de cada mês</div>
+<div class="top"><div class="topL">
 <div class="card">
 <div class="ctl"><button id="play" title="Percorre as horas do dia (passos de 15 min, do nascer ao pôr do sol) e passa automaticamente ao mês seguinte, em ciclo">▶ Reproduzir</button>
 <select id="sel"></select>
 <input id="rng" type="range" min="0" max="11" step="1" value="5" aria-label="Mês">
 <span id="mes"></span></div>
 <div class="ctl invrow"><label for="inv">Inversor:</label><select id="inv" aria-label="Inversor (limite de potência AC)"></select><span id="invinfo" class="nota" style="margin:0"></span></div>
-<div class="ctl"><label for="bat"><b>Bateria</b> (capacidade nominal; 90 % utilizável):</label><select id="bat"><option value="0">sem bateria</option><option value="5">5 kWh</option><option value="10">10 kWh</option><option value="15">15 kWh</option><option value="20">20 kWh</option><option value="25">25 kWh</option><option value="30">30 kWh</option><option value="40">40 kWh</option></select>
+<div class="ctl"><label for="bat"><b>Bateria</b> (capacidade nominal; 90 % utilizável):</label><select id="bat" aria-label="Capacidade da bateria"><option value="0">sem bateria</option>
+<optgroup label="Módulos FoxESS EP12 PLUS (11,52 kWh nominais cada)"><option value="23.04">2 módulos · 23,04 kWh</option><option value="34.56" selected>3 módulos · 34,56 kWh</option><option value="46.08">4 módulos · 46,08 kWh</option></optgroup>
+<optgroup label="Capacidades genéricas (da v6; sem preço de módulos)"><option value="5">5 kWh</option><option value="10">10 kWh</option><option value="15">15 kWh</option><option value="20">20 kWh</option><option value="25">25 kWh</option><option value="30">30 kWh</option><option value="40">40 kWh (≈ 3,5 módulos)</option></optgroup></select>
+<label for="strat">Estratégia:</label><select id="strat" aria-label="Estratégia da bateria"><option value="S1">S1 · só solar</option><option value="S3" selected>S3 · híbrido (carrega da rede em vazio)</option></select>
 <label for="dom">Dia do mês: <b id="domv">15</b></label><input id="dom" type="range" min="1" max="31" step="1" value="15" style="max-width:240px" aria-label="Dia do mês">
 <label for="gbase">Base do dia:</label><select id="gbase"><option value="cs">céu limpo</option><option value="pv">PVGIS (dia real de 2016)</option></select></div>
 <div class="leg"><span><i style="background:#1f77b4"></i>MPPT 1 · L (piso 1) · 9 × 640 W, 10°, poente (5,76 kWp)</span>
@@ -64,43 +80,17 @@ details{font-size:.82rem;color:#333;margin-top:8px}details a{color:#1f3b63}
 <span><b style="background:#7bc67b"></b>autoconsumo direto</span>
 <span class="pvl"><i style="background:#e08600"></i>produção do dia selecionado (PVGIS, após limite do inversor)</span>
 <span class="bl"><b style="background:#4db6ac"></b>bateria (carga acima / descarga abaixo da linha de consumo)</span>
-<span><b style="background:#ffb74d"></b>excedente exportado</span>
+<span class="gcl"><b style="background:#00695c"></b>carga da bateria pela rede (vazio)</span>
+<span><b style="background:#ffb74d"></b>excedente vendido (0,04 €/kWh)</span>
 <span><b style="background:#b0bec5"></b>compra à rede</span></div>
-<svg id="g" viewBox="0 0 1000 470" role="img" aria-label="Gráfico de potência"></svg>
+<svg id="g" viewBox="0 0 1000 410" role="img" aria-label="Gráfico de potência"></svg>
 <div class="trow"><label for="trng">Hora legal: <span id="tlab">15:00</span></label><input id="trng" type="range" min="300" max="1320" step="5" value="900"></div>
-<h2 style="margin:12px 0 2px;font-size:1rem">Consumo, bateria e rede (0–24 h) <span class="est" id="d2t"></span></h2>
-<div class="leg" id="leg2"><span class="tg" data-k="cons"><i style="background:#0b6e4f"></i>consumo da casa</span>
-<span class="tg bl" data-k="ch"><b style="background:#4db6ac"></b>carga da bateria (+)</span>
-<span class="tg bl" data-k="dis"><b style="background:#5c6bc0"></b>descarga da bateria (−)</span>
-<span class="tg" data-k="exp"><b style="background:#ffb74d"></b>exportação para a rede (+)</span>
-<span class="tg" data-k="imp"><b style="background:#b0bec5"></b>compra à rede (−)</span>
-<span class="tg bl" data-k="soc"><i style="background:#6a1b9a"></i>estado de carga (SoC, eixo direito)</span><span class="est">clique para ocultar/mostrar</span></div>
-<svg id="g2" viewBox="0 0 1000 360" role="img" aria-label="Gráfico de consumo, carga e descarga da bateria, rede e estado de carga"></svg>
-<div id="rd2" class="clipbox off rd2"></div>
-<div class="nota" id="batnota" style="margin-top:2px"></div>
 <div id="clipbox" class="clipbox off"></div>
 <table><thead><tr><th></th><th>Energia do dia (kWh)</th><th>Pico (kW)</th><th>Hora do pico</th><th>Perda por sombra</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
-<div class="card" id="ccons">
-<h2>Consumo, autoconsumo e bateria <span class="est">· consumo da casa atual (aproximado do gráfico da app), escalado para 9 710 kWh/ano · simulação contínua de 365 dias</span></h2>
-<div class="cgrid">
-<label>Carregamento VE adicional: <span><b id="evv">0</b> kWh/dia</span><input id="ev" type="range" min="0" max="40" step="1" value="0"></label>
-<label>Carros a carregar <select id="cars"><option value="1">1 carro (~5 kW)</option><option value="2" selected>2 carros (~10 kW)</option></select></label>
-<label>Quando carrega o VE adicional <select id="evm"><option value="noite">noite (00–07 h, ~5 kW por carro)</option><option value="solar">solar (excedente diurno; o resto à noite)</option></select></label>
-<label>Cargas adicionais da casa nova: <span><b id="ldv">0</b> kWh/ano</span><input id="ld" type="range" min="0" max="10000" step="100" value="0"></label>
-<label>Fator de consumo: <span><b id="fcv">1,00</b> ×</span><input id="fc" type="range" min="0.5" max="2" step="0.05" value="1"></label>
 </div>
-<h2>Balanço do dia selecionado <span class="est" id="dday"></span></h2>
-<div class="tw"><table id="tday"><thead></thead><tbody></tbody></table></div>
-<h2 style="margin-top:16px">Balanço anual <span class="est">· simulação sequencial de 365 dias (a bateria transita de dia para dia)</span></h2>
-<div class="tw"><table id="tann"><thead></thead><tbody></tbody></table></div>
-<h2 style="margin-top:16px">Balanço mensal <span class="est">· base:
-<select id="cbase"><option value="pv">PVGIS (dias reais de 2016; mais realista)</option><option value="cs">céu limpo (limite superior)</option></select></span></h2>
-<div class="tw"><table id="tcons"><thead><tr><th>Mês</th><th>Produção (kWh)</th><th>Consumo (kWh)</th><th>Autoconsumo (kWh)</th><th>Autoconsumo (%)</th><th>Autossuficiência (%)</th><th>Exportado (kWh)</th><th>Compra à rede (kWh)</th></tr></thead><tbody></tbody></table></div>
-<div class="nota">Autoconsumo = produção consumida na casa (direta ou via bateria) ÷ produção. Autossuficiência = produção consumida na casa ÷ consumo. O gráfico mostra das 5 h às 22 h; os totais incluem as 24 h.
-<b>Céu limpo</b> é um limite superior (todos os dias limpos). <b>PVGIS (dias reais de 2016)</b> mantém a forma do dia limpo de cada mês mas multiplica cada dia por um fator que segue a irradiação diária real de 2016 (PVGIS-SARAH, o ano 2005–2020 mais próximo da média), normalizado para que cada mês some a produção mensal PVGIS típica (24 478 kWh/ano sem limite de inversor). A forma horária de um dia nublado é aproximada pela do dia limpo. Os totais anuais e mensais vêm de uma simulação sequencial de 365 dias (a bateria carrega o estado de carga de um dia para o seguinte).</div>
-</div>
-<div class="card">
+<div class="topR">
+<div class="topRi"><div class="card pcard">
 <h2>Planta (vista de cima) à hora selecionada</h2>
 <svg id="pl" viewBox="0 0 1000 420" role="img" aria-label="Planta das coberturas com painéis e sombras"></svg>
 <div class="leg">
@@ -111,6 +101,61 @@ details{font-size:.82rem;color:#333;margin-top:8px}details a{color:#1f3b63}
 <span><b style="background:#bdbdbd"></b>sem sol direto no painel (sol por trás)</span></div>
 <div class="leg"><span><b style="background:#fff;border:3px solid #1f77b4"></b>MPPT 1 · L (9 painéis)</span><span><b style="background:#fff;border:3px solid #d62728"></b>MPPT 2 · fileira sul do piso 0 (9 painéis)</span><span><b style="background:#fff;border:3px solid #7b3294"></b>MPPT 3 · fileira norte do piso 0 (8 painéis)</span></div>
 <div class="nota">Painéis: traço grosso = bordo inferior; seta = sentido da inclinação (face do painel). Piso 0: 30°, azimute 157,5°. Piso 1 (L): 10°, azimute 247,5°. O "cima" da planta aponta para o azimute 337,5° (o norte verdadeiro está rodado 22,5° para a direita).</div>
+</div>
+<div class="card g2card">
+<h2 style="margin:0 0 2px;font-size:1rem">Consumo, bateria e rede (0–24 h) <span class="est" id="d2t"></span></h2>
+<div class="leg" id="leg2"><span class="tg" data-k="cons"><i style="background:#0b6e4f"></i>consumo da casa</span>
+<span class="tg bl" data-k="ch"><b style="background:#4db6ac"></b>carga da bateria (+)</span>
+<span class="tg bl" data-k="dis"><b style="background:#5c6bc0"></b>descarga da bateria (−)</span>
+<span class="tg gcl" data-k="gc"><b style="background:#00695c"></b>carga da bateria pela rede (+)</span>
+<span class="tg" data-k="exp"><b style="background:#ffb74d"></b>venda do excedente à rede (+)</span>
+<span class="tg" data-k="imp"><b style="background:#b0bec5"></b>compra à rede (−)</span>
+<span class="tg bl" data-k="soc"><i style="background:#6a1b9a"></i>estado de carga (SoC, eixo direito)</span><span><b style="background:#e8f0fb"></b>vazio 22–08 h (<span class="conf">A CONFIRMAR</span>)</span><span class="est">clique para ocultar/mostrar</span></div>
+<svg id="g2" viewBox="0 0 1000 300" role="img" aria-label="Gráfico de consumo, carga e descarga da bateria, rede e estado de carga"></svg>
+<div id="rd2" class="clipbox off rd2"></div>
+<div class="nota" id="batnota" style="margin-top:2px"></div>
+</div>
+</div></div></div>
+<div class="card" id="ccons">
+<h2>Consumo, autoconsumo e bateria <span class="est">· consumo = 2 × casa atual = 22 448 kWh/ano (inclui os carros) · simulação contínua de 365 dias</span></h2>
+<div class="ass"><b>Pressuposto de consumo (v7):</b> o consumo da casa nova é <b>o dobro do consumo real da casa atual</b>. Casa atual (FoxESS, 2026 até 10 dez): 10 540 kWh de consumo, anualizado em <b>11 224 kWh/ano</b>, que já inclui o carregamento dos carros em casa (~3 359 kWh/ano: Wallbox 2 666 + carregador de 16 A 322; o iX2 chegou em julho). Casa nova: <b>2 × 11 224 = 22 448 kWh/ano</b>, com a mesma forma mensal (inverno mais alto) e o mesmo perfil de 15 min. É uma estimativa (<span class="conf">A CONFIRMAR</span> quando houver dados da casa nova). Os controlos abaixo somam-se a esta base.</div>
+<div class="cgrid">
+<label>Carregamento VE adicional (além dos carros já incluídos): <span><b id="evv">0</b> kWh/dia</span><input id="ev" type="range" min="0" max="40" step="1" value="0"></label>
+<label>Carros a carregar <select id="cars"><option value="1">1 carro (~5 kW)</option><option value="2" selected>2 carros (~10 kW)</option></select></label>
+<label>Quando carrega o VE adicional <select id="evm"><option value="noite">noite (00–07 h, ~5 kW por carro)</option><option value="solar">solar (excedente diurno; o resto à noite)</option></select></label>
+<label>Cargas adicionais da casa nova: <span><b id="ldv">0</b> kWh/ano</span><input id="ld" type="range" min="0" max="10000" step="100" value="0"></label>
+<label>Fator de consumo: <span><b id="fcv">1,00</b> × (= <b id="fca">22 448</b> kWh/ano com as cargas adicionais)</span><input id="fc" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+</div>
+<h2>Balanço do dia selecionado <span class="est" id="dday"></span></h2>
+<div class="tw"><table id="tday"><thead></thead><tbody></tbody></table></div>
+<h2 style="margin-top:16px">Balanço anual <span class="est">· simulação sequencial de 365 dias (a bateria transita de dia para dia)</span></h2>
+<div class="tw"><table id="tann"><thead></thead><tbody></tbody></table></div>
+<h2 style="margin-top:16px">Balanço mensal <span class="est">· base:
+<select id="cbase"><option value="pv">PVGIS (dias reais de 2016; mais realista)</option><option value="cs">céu limpo (limite superior)</option></select></span></h2>
+<div class="tw"><table id="tcons"><thead><tr><th>Mês</th><th>Produção (kWh)</th><th>Consumo (kWh)</th><th>Autoconsumo (kWh)</th><th>Autoconsumo (%)</th><th>Autossuficiência (%)</th><th>Exportado (kWh)</th><th>Compra à rede (kWh)</th></tr></thead><tbody></tbody></table></div>
+<div class="nota">Autoconsumo = produção solar aproveitada (consumida diretamente ou guardada na bateria) ÷ produção. Autossuficiência = consumo coberto por energia solar (direta ou via bateria; a energia que a bateria foi buscar à rede não conta) ÷ consumo. Custo = (compra em vazio × 0,10 + compra fora de vazio × 0,17 + potência contratada 1 €/dia) × 1,23 − venda × 0,04. O gráfico mostra das 5 h às 22 h; os totais incluem as 24 h.
+<b>Céu limpo</b> é um limite superior (todos os dias limpos). <b>PVGIS (dias reais de 2016)</b> mantém a forma do dia limpo de cada mês mas multiplica cada dia por um fator que segue a irradiação diária real de 2016 (PVGIS-SARAH, o ano 2005–2020 mais próximo da média), normalizado para que cada mês some a produção mensal PVGIS típica (24 478 kWh/ano sem limite de inversor). A forma horária de um dia nublado é aproximada pela do dia limpo. Os totais anuais e mensais vêm de uma simulação sequencial de 365 dias (a bateria carrega o estado de carga de um dia para o seguinte).</div>
+</div>
+<div class="card" id="ctar">
+<h2>Tarifa, custos e retorno da bateria <span class="est">· consumo = 2 × casa atual (22 448 kWh/ano) · base PVGIS (dias reais de 2016) · simulação de 365 dias</span></h2>
+<div class="ass"><b>Pressupostos (todos os valores em € com IVA, salvo a venda):</b>
+<ul>
+<li>Tarifa bi-horária: <b>vazio 0,10 €/kWh</b> e <b>fora de vazio 0,17 €/kWh</b>, ambos + 23 % de IVA (0,123 e 0,2091 €/kWh). Horário de vazio: <b>22–08 h</b> todos os dias (<span class="conf">A CONFIRMAR</span>).</li>
+<li>Potência contratada: <b>1 €/dia + 23 % IVA</b> = 365 € + IVA = <b>448,95 €/ano</b>, igual em todas as opções.</li>
+<li>Excedente vendido a <b>0,04 €/kWh, sem IVA</b>.</li>
+<li>Carga da bateria pela rede limitada a <b>7 kW</b> (<span class="conf">A CONFIRMAR</span>).</li>
+<li>Módulo EP12 PLUS: <b>1 908,42 €</b> com IVA (1 551,56 € + IVA). A 1.ª opção (2 módulos) inclui também a caixa de junção (106,39 € + IVA = 130,86 €). Não incluem a instalação nem o resto do equipamento (inversor, EPS-BOX, contador), comum a todas as opções.</li>
+<li><b>S1 «só solar»:</b> carrega só com excedente solar e descarrega sempre que o consumo excede a produção. <b>S3 «híbrido»:</b> em vazio carrega da rede o necessário para cobrir o dia seguinte (descontando a produção solar desse dia) e pode descarregar à noite o que estiver acima dessa reserva. <span class="conf">S3 assume previsão perfeita das necessidades do dia seguinte, por isso é otimista.</span> Uma terceira estratégia (S2, carregar da rede em vazio e nunca descarregar à noite) foi testada e perde dinheiro, pelo que não é apresentada.</li>
+<li>As tabelas usam o inversor, a base PVGIS e o consumo (incluindo os controlos acima) atualmente selecionados; a linha da opção escolhida em cima aparece destacada. Resultados de simulação, não garantias.</li>
+</ul></div>
+<h2 style="margin-top:12px">Energia, autoconsumo e bateria por opção <span class="est">· kWh/ano</span></h2>
+<div class="tw"><table id="tcost1"><thead><tr><th>Opção</th><th>Compra em vazio (kWh)</th><th>Compra fora de vazio (kWh)</th><th>Carga da bateria pela rede (kWh)</th><th>Vendido (kWh)</th><th>Autoconsumo (% da produção)</th><th>Autossuficiência solar (% do consumo)</th><th>Ciclos/ano</th><th>SoC às 20:00 em dezembro, média (kWh utilizáveis · % cheia)</th></tr></thead><tbody></tbody></table></div>
+<h2 style="margin-top:16px">Custo anual com IVA e retorno do investimento <span class="est">· € por ano</span></h2>
+<div class="tw"><table id="tcost2"><thead><tr><th>Opção</th><th>Compra em vazio (€)</th><th>Compra fora de vazio (€)</th><th>Potência (€)</th><th>Venda (€)</th><th>Custo total (€/ano)</th><th>Poupança vs. sem bateria (€/ano)</th><th>Investimento acumulado (€)</th><th>Retorno acumulado (anos)</th><th>Ganho do último passo (€/ano por módulo)</th><th>Retorno do último passo (anos)</th></tr></thead><tbody></tbody></table></div>
+<div class="nota">«Último passo» = 0 → 2 módulos (investimento: 2 módulos + caixa de junção), 2 → 3 e 3 → 4 (1 módulo cada), dentro da mesma estratégia. Retorno simples (investimento ÷ poupança anual), sem degradação, sem variação de preços e sem custo de financiamento. <b>S3 face a S1:</b> <span id="s3vs1"></span>.</div>
+<h2 style="margin-top:16px">Custo mensal da opção selecionada <span class="est" id="costsel"></span></h2>
+<div class="leg"><span><b style="background:#5b8fd6"></b>compra em vazio</span><span><b style="background:#e0a030"></b>compra fora de vazio</span><span><b style="background:#9e9e9e"></b>potência contratada</span><span><b style="background:#7bc67b"></b>venda de excedente (abate)</span><span><i style="background:#1b1b1b"></i>custo líquido da opção</span><span><i style="background:#888"></i>custo líquido sem bateria (tracejado)</span></div>
+<svg id="gcost" viewBox="0 0 1000 330" role="img" aria-label="Custo mensal da opção de bateria selecionada"></svg>
 </div>
 <div class="card">
 <h2>Strings / tensões por MPPT <span id="strinv" style="font-weight:400;font-size:.85rem"></span></h2>
@@ -139,8 +184,8 @@ sombras calculadas (filas, L/parede de 3,10 m a poente, platibandas de 25 cm × 
 potência AC = kWp × irradiância útil / 1000 × (1 − 0,14) (perdas de sistema 14 %, que já incluem o rendimento do inversor), sem correção de temperatura (picos de verão ligeiramente sobrestimados).
 <br><b>Limite do inversor:</b> o corte (clipping) é aplicado à potência AC total (piso 0 + piso 1 L) com a potência nominal AC da ficha técnica de cada inversor (não a potência aparente máxima, que é cerca de 10 % superior em vários modelos, pelo que o corte mostrado é ligeiramente pessimista). Como as perdas de 14 % já incluem o inversor, não se aplica nova correção de rendimento. Quando há corte, a redução é repartida proporcionalmente pelos dois pisos. Não se considera o limite de injeção na rede, a bateria nem o consumo da casa (que podem absorver parte do excedente) nem o sobredimensionamento por MPPT.
 Medidas interiores; bordo inferior dos painéis a 0,10 m; obstáculos exteriores (vizinhos, árvores) não considerados. Mudança de hora: horário de verão (WEST, UTC+1) de 29 de março a 25 de outubro de 2026; resto do ano WET (UTC+0).<br>
-<br><b>Consumo (estimativa simplificada):</b> consumo mensal da casa atual lido, de forma aproximada, das barras da app do Ricardo (dez/2025–dez/2026): jan 1163, fev 796, mar 772, abr 595, mai 482, jun 950, jul 725, ago 388, set 364, out 725, nov 1198, dez 947 kWh (soma ≈ 9 105), escalado proporcionalmente (× 1,0665) para somar 9 710 kWh/ano (consumo estimado da conta, que já inclui o carregamento atual do VE). Cada mês é dividido pelos dias e distribuído num perfil de 15 min típico de uma casa portuguesa (base noturna, pico da manhã ≈ 7–9 h, pequeno pico ao almoço, pico da noite ≈ 19–22 h), igual em todos os meses e dias. O <i>fator de consumo</i> multiplica o consumo base; as <i>cargas adicionais</i> (kWh/ano) seguem o mesmo perfil; o <i>VE adicional</i> (kWh/dia) é somado: à noite, 00–07 h a potência constante (máx. ~5 kW por carro), ou "solar", só com o excedente diurno (o que o sol não cobrir carrega à noite).
-<br><b>Bateria e simulação (estimativa simplificada):</b> simulação sequencial de 365 dias em passos de 15 min (o estado de carga passa de um dia para o seguinte; o ano é percorrido duas vezes e conta a segunda, para o estado inicial ser o do fim do ano). O dia mostrado no gráfico é o dia do mês escolhido (por omissão, dia 15) dentro dessa simulação contínua, com o estado de carga à entrada correspondente. Capacidade utilizável = 90 % da nominal; rendimento ida e volta de 90 % (≈ 94,9 % em cada sentido); carrega só com excedente solar (depois do consumo e do limite do inversor), descarrega só para a casa; potência máx. de carga/descarga = potência nominal AC do inversor escolhido (15 kW sem inversor selecionado) — ficha FoxESS H3 Pro: 50+50 A, 150–800 V; A CONFIRMAR para a bateria concreta. Não carrega da rede, não exporta a partir da bateria e não aproveita a energia cortada pelo inversor (ligação DC não modelada). Ciclos equivalentes = energia guardada nas células ÷ capacidade utilizável. "Enche" = estado de carga ≥ 99 % da capacidade utilizável em algum momento do dia; "esvazia" = ≤ 1 %. Preço da eletricidade, limites de injeção e degradação não considerados.
+<br><b>Consumo (v7, estimativa simplificada):</b> consumo da casa nova = 2 × consumo real da casa atual. A casa atual consumiu 10 540 kWh em 2026 até 10 dez (dados do inversor FoxESS: rede 8 200 kWh + solar/bateria 2 330 kWh), o que dá 11 224 kWh/ano ao somar os 21 dias de dezembro em falta. O carregamento dos carros em casa (Wallbox 2 666 + carregador de 16 A 322 kWh em 2026, ~3 359 kWh/ano) está incluído; a parte sem VE (7 865 kWh/ano) mantém a forma mensal do gráfico da app (consumo mensal lido de forma aproximada das barras), e o VE segue a distribuição mensal real medida. Os valores mensais da casa nova são o dobro: jan 2 951, fev 2 033, mar 1 896, abr 1 429, mai 1 186, jun 2 258, jul 1 849, ago 1 020, set 961, out 1 727, nov 2 896, dez 2 240 kWh (soma 22 448 kWh). Cada mês é dividido pelos dias e distribuído num perfil de 15 min típico de uma casa portuguesa (base noturna, pico da manhã ≈ 7–9 h, pequeno pico ao almoço, pico da noite ≈ 19–22 h), igual em todos os meses e dias; o carregamento dos carros não tem perfil próprio. O <i>fator de consumo</i> multiplica esta base; as <i>cargas adicionais</i> (kWh/ano) seguem o mesmo perfil; o <i>VE adicional</i> (kWh/dia) é somado: à noite, 00–07 h a potência constante (máx. ~5 kW por carro), ou "solar", só com o excedente diurno (o que o sol não cobrir carrega à noite).
+<br><b>Bateria e simulação (estimativa simplificada):</b> simulação sequencial de 365 dias em passos de 15 min (o estado de carga passa de um dia para o seguinte; o ano é percorrido duas vezes e conta a segunda, para o estado inicial ser o do fim do ano). O dia mostrado no gráfico é o dia do mês escolhido (por omissão, dia 15) dentro dessa simulação contínua, com o estado de carga à entrada correspondente. Capacidade utilizável = 90 % da nominal; rendimento ida e volta de 90 % (≈ 94,9 % em cada sentido); potência máx. de carga/descarga = potência nominal AC do inversor escolhido (15 kW sem inversor selecionado; por omissão a v7 abre com o FoxESS H3 Pro 15 kW, o P3-PRO-15.0 do orçamento) — ficha FoxESS H3 Pro: 50+50 A, 150–800 V; A CONFIRMAR para a bateria concreta. Não exporta a partir da bateria e não aproveita a energia cortada pelo inversor (ligação DC não modelada). Ciclos equivalentes = energia guardada nas células (solar + rede) ÷ capacidade utilizável. "Enche" = estado de carga ≥ 99 % da capacidade utilizável em algum momento do dia; "esvazia" = ≤ 1 %. <b>S1 «só solar»</b> carrega só com excedente solar. <b>S3 «híbrido»</b> carrega da rede em vazio (máx. 7 kW, A CONFIRMAR) até à reserva de que o dia seguinte precisa (passagem inversa das 22 h às 08 h sobre o consumo menos a produção, com previsão perfeita) e pode descarregar à noite o que estiver acima da reserva; a energia da bateria é tratada como uma mistura de origem solar e da rede, descarregada proporcionalmente (só a parte solar conta para o autoconsumo). <b>Opções de bateria:</b> módulos EP12 de 11,52 kWh nominais (2 / 3 / 4 módulos = 23,04 / 34,56 / 46,08 kWh); as capacidades genéricas da v6 (5–40 kWh) mantêm-se no seletor, mas sem preço, e a de 40 kWh fica entre 3 (34,56) e 4 módulos (46,08). Custos: preços simples da tarifa bi-horária acima (vazio e fora de vazio com IVA de 23 %, potência 1 €/dia + IVA, venda a 0,04 €/kWh sem IVA); sem limites de injeção, degradação, tarifa de acesso às redes detalhada nem variação de preços.
 <br><span class="conf">A CONFIRMAR: altura das platibandas (0,50 m) e acesso à cobertura.</span></div></div>
 </div>
 <script>
@@ -185,7 +230,7 @@ function rowShadow(r,alt,az){const s=sunVec(alt,az);const sz=Math.max(s.sz,0.02)
 function interp(xs,ys,t){if(t<xs[0]||t>xs[xs.length-1])return null;let lo=0,hi=xs.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(xs[m]<=t)lo=m;else hi=m}
  const f=(t-xs[lo])/((xs[hi]-xs[lo])||1);return ys[lo]+(ys[hi]-ys[lo])*f}
 //#PURE-END
-const W=1000,H=470,L=62,R=20,T=18,B=48,X0=5,X1=22;
+const W=1000,H=410,L=62,R=20,T=18,B=48,X0=5,X1=22;
 let YMAX=0;D.forEach(d=>{d.p0.forEach((v,i)=>{YMAX=Math.max(YMAX,v+d.p1[i])})});YMAX=Math.ceil(YMAX/2)*2+2;
 const sx=x=>L+(x-X0)/(X1-X0)*(W-L-R), sy=y=>H-B-y/YMAX*(H-T-B);
 const NS='http://www.w3.org/2000/svg', g=document.getElementById('g');
@@ -204,7 +249,7 @@ const area=el('path',{fill:'#888','fill-opacity':0.15,stroke:'none'});
 const gdefs=el('defs',{});const chp=el('pattern',{id:'clipHatch',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},gdefs);el('rect',{width:6,height:6,fill:'#f9dedb'},chp);el('line',{x1:0,y1:0,x2:0,y2:6,stroke:'#d9534f','stroke-width':1.6},chp);
 const eg=el('g',{'clip-path':'url(#plotclip)'});
 const pcl=el('clipPath',{id:'plotclip'},gdefs);el('rect',{x:L,y:T,width:W-L-R,height:H-T-B},pcl);
-const ENC={dir:'#7bc67b',bat:'#4db6ac',exp:'#ffb74d',imp:'#b0bec5'};
+const ENC={dir:'#7bc67b',bat:'#4db6ac',gc:'#00695c',exp:'#ffb74d',imp:'#b0bec5'};
 const ep={};for(const k in ENC)ep[k]=el('path',{fill:ENC[k],'fill-opacity':.62,stroke:'none'},eg);
 const consLn=el('path',{fill:'none',stroke:'#0b6e4f','stroke-width':2.2,'stroke-linejoin':'round'},eg);
 const prodLn=el('path',{fill:'none',stroke:'#e08600','stroke-width':2,'stroke-linejoin':'round',display:'none'},eg);
@@ -334,8 +379,8 @@ function drawCursor(){const d=D[mIdx],t=tEff(),X=sx(t);cl.setAttribute('x1',X);c
  const items=KS.map(k=>[`${NOME[k]}: ${fmt(r[k]*kf,2)} kW`,C[k]]);items.push([`Total: ${fmt(vt,2)} kW`,C.t]);
  if(cap!==null)items.push([cut>0.005?`Cortado: ${fmt(cut,2)} kW`:'Sem corte',cut>0.005?'#b00020':'#666']);
  items.push([`Consumo: ${fmt(SS.load[si],2)} kW`,'#0b6e4f']);
- if(SS.Cb>0){items.push([SS.ch[si]>0.005?`Bateria: carga ${fmt(SS.ch[si],2)} kW`:SS.dis[si]>0.005?`Bateria: descarga ${fmt(SS.dis[si],2)} kW`:'Bateria: parada','#00796b']);items.push([`SoC: ${fmt(SS.soc[si]/SS.Cb*100,0)} %`,'#6a1b9a'])}
- items.push([SS.exp[si]>0.005?`Exportação: ${fmt(SS.exp[si],2)} kW`:SS.imp[si]>0.005?`Compra à rede: ${fmt(SS.imp[si],2)} kW`:'Rede: ≈ 0',SS.exp[si]>0.005?'#c77700':'#546e7a']);
+ if(SS.Cb>0){items.push([SS.ch[si]>0.005?`Bateria: carga solar ${fmt(SS.ch[si],2)} kW`:SS.gc[si]>0.005?`Bateria: carga da rede ${fmt(SS.gc[si],2)} kW`:SS.dis[si]>0.005?`Bateria: descarga ${fmt(SS.dis[si],2)} kW`:'Bateria: parada','#00796b']);items.push([`SoC: ${fmt(SS.soc[si]/SS.Cb*100,0)} %`,'#6a1b9a'])}
+ items.push([SS.exp[si]>0.005?`Venda: ${fmt(SS.exp[si],2)} kW`:(SS.imp[si]+SS.gc[si])>0.005?`Compra à rede: ${fmt(SS.imp[si]+SS.gc[si],2)} kW (${VAZ[si]?'vazio':'fora de vazio'})`:'Rede: ≈ 0',SS.exp[si]>0.005?'#c77700':'#546e7a']);
  items.push([hhmm(t)+' ('+d.tz+')','#222']);
  const bh=items.length*20+8;cb.setAttribute('height',bh);cb.setAttribute('width',196);
  const right=X>W*0.62,bx=right?X-208:X+12;
@@ -431,16 +476,22 @@ function applyInv(id){const v=INV.find(x=>x.id==id)||INV[0];invId=v.id;cap=v.kw;
 const isel=document.getElementById('inv');INV.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.kw===null?v.nome:`${v.nome} · ${v.kw} kW AC`;isel.appendChild(o)});
 isel.onchange=e=>applyInv(e.target.value);
 document.getElementById('fontes').innerHTML=INV.filter(v=>v.kw!==null).map(v=>`<li>${v.nome}: ${v.kw} kW (potência nominal AC) — <a href="${v.url}" target="_blank" rel="noopener">${v.url.replace(/^https?:\/\//,'').slice(0,70)}…</a></li>`).join('');
-// ---------- consumo / autoconsumo / bateria (simulação sequencial de 365 dias) ----------
-const CONS_RAW=[1163,796,772,595,482,950,725,388,364,725,1198,947],CONS_ANO=9710;
-const CSC=CONS_ANO/CONS_RAW.reduce((a,b)=>a+b,0),CONS=CONS_RAW.map(v=>v*CSC),BASEd=CONS.map((v,i)=>v/DIAS[i]);
+// ---------- consumo / autoconsumo / bateria / tarifa (simulação sequencial de 365 dias) ----------
+// v7: consumo = 2 × consumo real da casa atual (FoxESS 2026: 11 224 kWh/ano anualizados, já com o VE carregado em casa)
+const CONS_1X=[1475.6995, 1016.553, 948.2187, 714.658, 593.1568, 1129.2347, 924.4757, 510.0136, 480.729, 863.4992, 1447.903, 1119.9847],CONS=CONS_1X.map(v=>2*v),CONS_ANO=CONS.reduce((a,b)=>a+b,0),BASEd=CONS.map((v,i)=>v/DIAS[i]);
 const CUM=[0];DIAS.forEach(n=>CUM.push(CUM[CUM.length-1]+n));
 const PVD=AN.pvd,MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const CF={ev:0,cars:2,evm:'noite',ld:0,fc:1,bat:0,dom:15,gb:'cs'};
+const MOND=[];DIAS.forEach((n,m)=>{for(let k=0;k<n;k++)MOND.push(m)});
+const CF={ev:0,cars:2,evm:'noite',ld:0,fc:1,bat:34.56,dom:15,gb:'cs',strat:'S3'};
 const SHAPE=(()=>{const g=(h,m,a,sg)=>a*Math.exp(-0.5*Math.pow((h-m)/sg,2));const v=[];
  for(let s=0;s<96;s++){const h=(s+.5)/4;v.push(0.30+g(h,7.7,0.85,0.9)+g(h,13,0.3,1.6)+g(h,20.3,1.5,1.7)+g(h,22,0.2,1.2))}
  const t=v.reduce((a,b)=>a+b,0);return v.map(x=>x/t)})();
-const BATU=0.9,ETA=Math.sqrt(0.9),DT=0.25;let SIMC={};
+const BATU=0.9,ETA=Math.sqrt(0.9),DT=0.25,MODKWH=11.52;let SIMC={};
+// Tarifa bi-horária (preços SEM IVA; IVA 23 % sobre tudo exceto a venda de excedente): vazio 22–08 h A CONFIRMAR
+const TAR={v:0.10,f:0.17,pot:1.00,iva:1.23,sell:0.04,grid:7,modp:1551.56*1.23,jb:106.39*1.23};
+const VAZ=Array.from({length:96},(_,s)=>s<32||s>=88);
+const eurAno=(iv,iF,exp,dias)=>(iv*TAR.v+iF*TAR.f+dias*TAR.pot)*TAR.iva-exp*TAR.sell;
+const feur=v=>fint(v)+'\u00a0€';
 // Potência máx. de carga/descarga da bateria (kW): potência nominal AC do inversor (15 kW sem inversor selecionado).
 // FoxESS H3 Pro (ficha V2.7): bateria 150–800 V, 50+50 A (2 entradas) → 100 A × ≥150 V ≥ 15 kW, logo o limite AC é o que condiciona.
 function batPow(){return cap===null?15:cap}
@@ -448,12 +499,17 @@ function dayProfile(i){const out=new Array(96).fill(0),d=D[i],dt=2/60;
  for(let j=0;j<d.x.length;j++){let t=0;for(const k of KS)t+=d[KEY[k]][j];if(cap!==null&&t>cap)t=cap;
   out[Math.min(95,Math.floor(d.x[j]*4+1e-6))]+=t*dt/DT}
  return out}
+// Estratégias da bateria: S1 «só solar» (carrega só com excedente FV; descarrega sempre que o consumo excede a FV);
+// S3 «híbrido» (em vazio carrega da rede, até 7 kW, o necessário para cobrir o dia seguinte (08–22 h) contando com a FV desse dia,
+// e pode descarregar à noite o que estiver acima dessa reserva; assume previsão perfeita — otimista).
 function seq(basis){
- const key=[basis,cap,CF.ev,CF.cars,CF.evm,CF.ld,CF.fc,CF.bat].join('|');if(SIMC[key])return SIMC[key];
- const N=365,S=96,A=()=>new Float32Array(N*S),Q={prod:A(),load:A(),dir:A(),ch:A(),dis:A(),exp:A(),imp:A(),soc:A(),soc0:new Float32Array(N)};
- const Cb=CF.bat*BATU,Pb=batPow(),DAYE=new Array(N),pr=new Float64Array(S),ld=new Float64Array(S),ev=new Float64Array(S),home=new Float64Array(S);let soc=0;
+ const key=[basis,cap,CF.ev,CF.cars,CF.evm,CF.ld,CF.fc,CF.bat,CF.strat].join('|');if(SIMC[key])return SIMC[key];
+ if(Object.keys(SIMC).length>40)SIMC={};
+ const N=365,S=96,A=()=>new Float32Array(N*S),Q={prod:A(),load:A(),dir:A(),ch:A(),gc:A(),dis:A(),exp:A(),imp:A(),soc:A(),soc0:new Float32Array(N),soc20:new Float32Array(N)};
+ const Cb=CF.bat*BATU,Pb=batPow(),S3=CF.strat=='S3'&&Cb>0,DAYE=new Array(N),pr=new Float64Array(S),ev=new Float64Array(S),home=new Float64Array(S);
+ const PRa=new Float64Array(N*S),LDa=new Float64Array(N*S),EVD=new Array(N),NEED=new Float64Array(N);
  const PROF=D.map((_,i)=>dayProfile(i));
- for(let pass=0;pass<2;pass++){let d=0;
+ {let d=0;
   for(let m=0;m<12;m++){const prof=PROF[m],hk=BASEd[m]*CF.fc+CF.ld/365;for(let s=0;s<S;s++)home[s]=hk*SHAPE[s]/DT;
    for(let k=0;k<DIAS[m];k++,d++){
     const f=basis=='pv'?PVD[d]/D[m].Et:1;for(let s=0;s<S;s++)pr[s]=prof[s]*f;
@@ -462,35 +518,58 @@ function seq(basis){
      if(CF.evm=='noite'){const r=Math.min(Pev,CF.ev/7);for(let s=0;s<28;s++)ev[s]=r;evN=r*7;evU=CF.ev-evN}
      else{let rem=CF.ev;for(let s=0;s<S;s++){const sur=pr[s]-home[s];const e=Math.min(Pev,Math.max(sur,0),rem/DT);ev[s]=e;rem-=e*DT}
       evS=CF.ev-rem;if(rem>1e-9){const r=Math.min(Pev,rem/7);for(let s=0;s<28;s++)ev[s]+=r;evN=r*7;evU=rem-evN}}}
-    const E={P:0,C:0,dir:0,ch:0,dis:0,exp:0,imp:0,evS,evN,evU};let smin=soc,smax=soc;Q.soc0[d]=soc;const o=d*S;
-    for(let s=0;s<S;s++){const l=home[s]+ev[s],p=pr[s],dir=Math.min(p,l),sur=p-dir,def=l-dir;let ch=0,dis=0;
-     if(Cb>0){if(sur>0){ch=Math.min(sur,Pb,(Cb-soc)/(ETA*DT));soc+=ch*ETA*DT}
-      else if(def>0){dis=Math.min(def,Pb,soc*ETA/DT,cap===null?Infinity:Math.max(cap-p,0));soc-=dis/ETA*DT}}
-     if(soc<0)soc=0;if(soc>smax)smax=soc;if(soc<smin)smin=soc;
-     Q.prod[o+s]=p;Q.load[o+s]=l;Q.dir[o+s]=dir;Q.ch[o+s]=ch;Q.dis[o+s]=dis;Q.exp[o+s]=sur-ch;Q.imp[o+s]=def-dis;Q.soc[o+s]=soc;
-     E.P+=p*DT;E.C+=l*DT;E.dir+=dir*DT;E.ch+=ch*DT;E.dis+=dis*DT;E.exp+=(sur-ch)*DT;E.imp+=(def-dis)*DT}
-    E.self=E.dir+E.dis;E.full=Cb>0&&smax>=0.99*Cb?1:0;E.empty=Cb>0&&smin<=0.01*Cb?1:0;DAYE[d]=E}}}
- const KEYS=['P','C','dir','ch','dis','exp','imp','self','evS','evN','evU','full','empty'],M=[],T={};for(const k of KEYS)T[k]=0;
- for(let m=0;m<12;m++){const x={};for(const k of KEYS)x[k]=0;for(let d=CUM[m];d<CUM[m+1];d++)for(const k of KEYS)x[k]+=DAYE[d][k];M.push(x);for(const k of KEYS)T[k]+=x[k]}
- T.cyc=Cb>0?T.ch*ETA/Cb:0;
- let sc={pos:1,neg:0};for(let i=0;i<N*S;i++){const a=Math.max(Q.load[i],Q.ch[i]+Q.exp[i]),b=Q.dis[i]+Q.imp[i];if(a>sc.pos)sc.pos=a;if(b>sc.neg)sc.neg=b}
+    EVD[d]={evS,evN,evU};for(let s=0;s<S;s++){PRa[d*S+s]=pr[s];LDa[d*S+s]=home[s]+ev[s]}}}}
+ if(S3)for(let d=0;d<N;d++){let need=0;for(let s=87;s>=32;s--){const x=LDa[d*S+s]-PRa[d*S+s];need=Math.max(0,need+(x>0?x*DT/ETA:x*ETA*DT))}NEED[d]=need}
+ let soc=0,socG=0,wrapErr=0,passes=0;
+ // o ano é repetido até o estado de carga de 31 dez coincidir com o de 1 jan (continuidade dia a dia, sem saltos)
+ for(let pass=0;pass<14;pass++){const soc00=soc,socG00=socG;passes++;
+  for(let d=0;d<N;d++){
+   const E={P:0,C:0,dir:0,ch:0,gc:0,dis:0,disG:0,exp:0,imp:0,iv:0,iF:0,evS:EVD[d].evS,evN:EVD[d].evN,evU:EVD[d].evU};let smin=soc,smax=soc;Q.soc0[d]=soc;const o=d*S;
+   for(let s=0;s<S;s++){
+    if(s==80)Q.soc20[d]=soc;
+    const l=LDa[o+s],p=PRa[o+s],vz=VAZ[s],dir=Math.min(p,l),sur=p-dir,def=l-dir;let ch=0,dis=0,gc=0,disG=0;
+    if(Cb>0){
+     const tgt=(S3&&vz)?Math.min(Cb,NEED[s<32?d:(d+1)%N]):0;
+     if(sur>0){ch=Math.min(sur,Pb,(Cb-soc)/(ETA*DT));soc+=ch*ETA*DT}
+     else if(def>0){dis=Math.max(0,Math.min(def,Pb,(soc-tgt)*ETA/DT,cap===null?Infinity:Math.max(cap-p,0)));
+      if(dis>0&&soc>0){disG=dis*socG/soc;const dc=dis/ETA*DT;socG-=socG/soc*dc;soc-=dc}}
+     if(S3&&vz&&soc<tgt){gc=Math.min(TAR.grid,Pb-ch,(tgt-soc)/(ETA*DT));soc+=gc*ETA*DT;socG+=gc*ETA*DT}
+     if(soc<0)soc=0;socG=Math.min(Math.max(socG,0),soc)}
+    if(soc>smax)smax=soc;if(soc<smin)smin=soc;
+    const imp=def-dis+gc;
+    Q.prod[o+s]=p;Q.load[o+s]=l;Q.dir[o+s]=dir;Q.ch[o+s]=ch;Q.gc[o+s]=gc;Q.dis[o+s]=dis;Q.exp[o+s]=sur-ch;Q.imp[o+s]=def-dis;Q.soc[o+s]=soc;
+    E.P+=p*DT;E.C+=l*DT;E.dir+=dir*DT;E.ch+=ch*DT;E.gc+=gc*DT;E.dis+=dis*DT;E.disG+=disG*DT;E.exp+=(sur-ch)*DT;E.imp+=imp*DT;if(vz)E.iv+=imp*DT;else E.iF+=imp*DT}
+   E.self=E.dir+E.dis-E.disG;E.full=Cb>0&&smax>=0.99*Cb?1:0;E.empty=Cb>0&&smin<=0.01*Cb?1:0;DAYE[d]=E}
+  wrapErr=Math.abs(soc-soc00)+Math.abs(socG-socG00);if(Cb<=0||wrapErr<1e-6)break}
+ const KEYS=['P','C','dir','ch','gc','dis','disG','exp','imp','iv','iF','self','evS','evN','evU','full','empty'],M=[],T={};for(const k of KEYS)T[k]=0;
+ for(let m=0;m<12;m++){const x={};for(const k of KEYS)x[k]=0;for(let d=CUM[m];d<CUM[m+1];d++)for(const k of KEYS)x[k]+=DAYE[d][k];x.eur=eurAno(x.iv,x.iF,x.exp,DIAS[m]);M.push(x);for(const k of KEYS)T[k]+=x[k]}
+ T.eur=eurAno(T.iv,T.iF,T.exp,365);T.cyc=Cb>0?(T.ch+T.gc)*ETA/Cb:0;T.acP=T.P>0?(T.dir+T.ch)/T.P*100:0;T.asC=T.C>0?T.self/T.C*100:0;
+ {let a=0;for(let d=CUM[11];d<365;d++)a+=Q.soc20[d];T.soc20dec=a/DIAS[11];T.soc20decPct=Cb>0?T.soc20dec/Cb*100:0}
+ let sc={pos:1,neg:0};for(let i=0;i<N*S;i++){const a=Math.max(Q.load[i],Q.ch[i]+Q.gc[i]+Q.exp[i]),b=Q.dis[i]+Q.imp[i];if(a>sc.pos)sc.pos=a;if(b>sc.neg)sc.neg=b}
+ T.wrapErr=wrapErr;T.passes=passes;
  return SIMC[key]={Q,DAYE,M,T,Cb,Pb,sc,basis}}
 function dayIdx(i){return CUM[i]+Math.min(CF.dom,DIAS[i])-1}
 function sim(i,basis){const S=seq(basis),d=dayIdx(i),o=d*96,v=(a)=>S.Q[a].subarray(o,o+96);
- return{prod:v('prod'),load:v('load'),dir:v('dir'),ch:v('ch'),dis:v('dis'),exp:v('exp'),imp:v('imp'),soc:v('soc'),soc0:S.Q.soc0[d],Cb:S.Cb,E:S.DAYE[d],d,sc:S.sc}}
+ return{prod:v('prod'),load:v('load'),dir:v('dir'),ch:v('ch'),gc:v('gc'),dis:v('dis'),exp:v('exp'),imp:v('imp'),soc:v('soc'),soc0:S.Q.soc0[d],Cb:S.Cb,E:S.DAYE[d],d,sc:S.sc}}
 function annTot(basis){return seq(basis).T}
+// corre a simulação para outra capacidade/estratégia sem alterar a seleção do utilizador
+function runOpt(basis,bat,strat){const b0=CF.bat,s0=CF.strat;CF.bat=bat;CF.strat=strat;try{return seq(basis)}finally{CF.bat=b0;CF.strat=s0}}
 // ---------- gráfico 2: consumo, bateria e rede (0–24 h) ----------
-const g2=document.getElementById('g2'),H2=360,R2=58,T2=14,B2=40,PH2=H2-T2-B2;
+const g2=document.getElementById('g2'),H2=300,R2=58,T2=14,B2=40,PH2=H2-T2-B2;
 const sx2=x=>L+x/24*(W-L-R2),ssoc=v=>T2+(100-v)/100*PH2;let Ya=0,Yb=16;const sy2=y=>T2+(Yb-y)/(Yb-Ya)*PH2;
 const d2=el('defs',{},g2),cp2=el('clipPath',{id:'plotclip2'},d2);el('rect',{x:L,y:T2,width:W-L-R2,height:PH2},cp2);
 const gx2=el('g',{},g2),lay2=el('g',{'clip-path':'url(#plotclip2)'},g2);
-const VIS={cons:1,ch:1,dis:1,exp:1,imp:1,soc:1};
-const E2C={ch:'#4db6ac',dis:'#5c6bc0',exp:'#ffb74d',imp:'#b0bec5'},ep2={};for(const k in E2C)ep2[k]=el('path',{fill:E2C[k],'fill-opacity':.7,stroke:'none'},lay2);
+const VIS={cons:1,ch:1,gc:1,dis:1,exp:1,imp:1,soc:1};
+const E2C={ch:'#4db6ac',gc:'#00695c',dis:'#5c6bc0',exp:'#ffb74d',imp:'#b0bec5'},ep2={};for(const k in E2C)ep2[k]=el('path',{fill:E2C[k],'fill-opacity':.7,stroke:'none'},lay2);
 const cons2=el('path',{fill:'none',stroke:'#0b6e4f','stroke-width':2.4,'stroke-linejoin':'round'},lay2);
 const soc2=el('path',{fill:'none',stroke:'#6a1b9a','stroke-width':2.8,'stroke-linejoin':'round'},lay2);
 const cl2=el('line',{y1:T2,y2:H2-B2,stroke:'#555','stroke-width':1.4},g2),hit2=el('rect',{x:L,y:T2,width:W-L-R2,height:PH2,fill:'transparent'},g2);
 let axKey='';
 function axes2(){const key=Ya+'|'+Yb+'|'+CF.bat;if(key==axKey)return;axKey=key;gx2.innerHTML='';
+ for(const [a,b] of [[0,8],[22,24]]){el('rect',{x:sx2(a),y:T2,width:sx2(b)-sx2(a),height:PH2,fill:'#e8f0fb'},gx2)}
+ el('text',{x:sx2(4),y:T2+14,'text-anchor':'middle','font-size':12,fill:'#2f5d9e'},gx2).textContent='vazio (0,10 €/kWh)';
+ el('text',{x:sx2(23),y:T2+14,'text-anchor':'middle','font-size':12,fill:'#2f5d9e'},gx2).textContent='vazio';
+ el('text',{x:sx2(15),y:T2+14,'text-anchor':'middle','font-size':12,fill:'#8a6d3b'},gx2).textContent='fora de vazio (0,17 €/kWh)';
  const stp=(Yb-Ya)>26?4:2;for(let y=Math.ceil(Ya/stp)*stp;y<=Yb;y+=stp){el('line',{x1:L,x2:W-R2,y1:sy2(y),y2:sy2(y),stroke:y===0?'#555':'#e3e3e3','stroke-width':y===0?1.4:1},gx2);el('text',{x:L-8,y:sy2(y)+4,'text-anchor':'end','font-size':12,fill:'#555'},gx2).textContent=y}
  for(let x=0;x<=24;x+=2){el('line',{x1:sx2(x),x2:sx2(x),y1:T2,y2:H2-B2,stroke:'#f0f0f0'},gx2);el('text',{x:sx2(x),y:H2-B2+18,'text-anchor':'middle','font-size':12,fill:'#555'},gx2).textContent=x+'h'}
  el('line',{x1:L,x2:L,y1:T2,y2:H2-B2,stroke:'#555'},gx2);el('line',{x1:W-R2,x2:W-R2,y1:T2,y2:H2-B2,stroke:CF.bat>0?'#6a1b9a':'#aaa'},gx2);
@@ -499,9 +578,9 @@ function axes2(){const key=Ya+'|'+Yb+'|'+CF.bat;if(key==axKey)return;axKey=key;g
  if(CF.bat>0){for(let v=0;v<=100;v+=25){el('text',{x:W-R2+7,y:ssoc(v)+4,'font-size':12,fill:'#6a1b9a'},gx2).textContent=v+' %'}
   el('text',{x:W-12,y:(T2+H2-B2)/2,'text-anchor':'middle','font-size':13,fill:'#6a1b9a',transform:`rotate(90 ${W-12} ${(T2+H2-B2)/2})`},gx2).textContent='estado de carga da bateria (SoC)'}}
 function draw2(S){const sc=S.sc;Yb=Math.max(4,Math.ceil((sc.pos+0.3)/2)*2);Ya=sc.neg>0.05?-Math.ceil((sc.neg+0.3)/2)*2:-2;axes2();
- const P={ch:'',dis:'',exp:'',imp:''},R=(k,s,y0,y1)=>{if(y1-y0<1e-6)return;const a=sx2(s*DT).toFixed(1),b=sx2((s+1)*DT).toFixed(1);P[k]+=`M${a} ${sy2(y0).toFixed(1)}H${b}V${sy2(y1).toFixed(1)}H${a}Z`};
+ const P={ch:'',gc:'',dis:'',exp:'',imp:''},R=(k,s,y0,y1)=>{if(y1-y0<1e-6)return;const a=sx2(s*DT).toFixed(1),b=sx2((s+1)*DT).toFixed(1);P[k]+=`M${a} ${sy2(y0).toFixed(1)}H${b}V${sy2(y1).toFixed(1)}H${a}Z`};
  let cl='',sp=`M${sx2(0).toFixed(1)} ${ssoc(S.Cb>0?S.soc0/S.Cb*100:0).toFixed(1)}`;
- for(let s=0;s<96;s++){R('ch',s,0,S.ch[s]);R('exp',s,S.ch[s],S.ch[s]+S.exp[s]);R('dis',s,-S.dis[s],0);R('imp',s,-S.dis[s]-S.imp[s],-S.dis[s]);
+ for(let s=0;s<96;s++){R('ch',s,0,S.ch[s]);R('gc',s,S.ch[s],S.ch[s]+S.gc[s]);R('exp',s,S.ch[s]+S.gc[s],S.ch[s]+S.gc[s]+S.exp[s]);R('dis',s,-S.dis[s],0);R('imp',s,-S.dis[s]-S.imp[s],-S.dis[s]);
   cl+=(s?'L':'M')+sx2(s*DT).toFixed(1)+' '+sy2(S.load[s]).toFixed(1)+'L'+sx2((s+1)*DT).toFixed(1)+' '+sy2(S.load[s]).toFixed(1);
   if(S.Cb>0)sp+='L'+sx2((s+1)*DT).toFixed(1)+' '+ssoc(S.soc[s]/S.Cb*100).toFixed(1)}
  for(const k in P)ep2[k].setAttribute('d',P[k]);cons2.setAttribute('d',cl);soc2.setAttribute('d',S.Cb>0?sp:'');applyVis2()}
@@ -509,52 +588,86 @@ function applyVis2(){for(const k in E2C)ep2[k].setAttribute('display',VIS[k]?'in
  document.querySelectorAll('#leg2 .tg').forEach(e=>e.classList.toggle('off',!VIS[e.dataset.k]))}
 document.querySelectorAll('#leg2 .tg').forEach(e=>e.onclick=()=>{VIS[e.dataset.k]^=1;applyVis2()});
 function cur2(S,t){const X=sx2(t);cl2.setAttribute('x1',X);cl2.setAttribute('x2',X);const si=Math.min(95,Math.max(0,Math.floor(t*4+1e-9)));
- const f=v=>fmt(v,2)+' kW',net=S.prod[si]-S.load[si];let h=`<b>${hhmm(t)}</b> · consumo <b>${f(S.load[si])}</b>`;
- if(S.Cb>0)h+=` · bateria: ${S.ch[si]>0.005?'carga <b>'+f(S.ch[si])+'</b>':S.dis[si]>0.005?'descarga <b>'+f(S.dis[si])+'</b>':'parada'} · SoC <b>${fmt(S.soc[si]/S.Cb*100,0)} %</b> (${fmt(S.soc[si],1)} kWh utilizáveis)`;
- h+=` · rede: ${S.exp[si]>0.005?'exporta <b>'+f(S.exp[si])+'</b>':S.imp[si]>0.005?'compra <b>'+f(S.imp[si])+'</b>':'≈ 0'}`;document.getElementById('rd2').innerHTML=h}
-function drawEnergy(){const S=sim(mIdx,CF.gb),P={dir:'',bat:'',exp:'',imp:''};
+ const f=v=>fmt(v,2)+' kW',net=S.prod[si]-S.load[si];let h=`<b>${hhmm(t)}</b> · ${VAZ[si]?'vazio (0,10 €/kWh)':'fora de vazio (0,17 €/kWh)'} · consumo <b>${f(S.load[si])}</b>`;
+ if(S.Cb>0)h+=` · bateria: ${S.ch[si]>0.005?'carga solar <b>'+f(S.ch[si])+'</b>':S.gc[si]>0.005?'carga da rede <b>'+f(S.gc[si])+'</b>':S.dis[si]>0.005?'descarga <b>'+f(S.dis[si])+'</b>':'parada'} · SoC <b>${fmt(S.soc[si]/S.Cb*100,0)} %</b> (${fmt(S.soc[si],1)} kWh utilizáveis)`;
+ h+=` · rede: ${S.exp[si]>0.005?'exporta <b>'+f(S.exp[si])+'</b>':(S.imp[si]+S.gc[si])>0.005?'compra <b>'+f(S.imp[si]+S.gc[si])+'</b>':'≈ 0'}`;document.getElementById('rd2').innerHTML=h}
+function drawEnergy(){const S=sim(mIdx,CF.gb),P={dir:'',bat:'',gc:'',exp:'',imp:''};
  const R=(k,s,y0,y1)=>{if(y1-y0<1e-6)return;const a=sx(s*DT).toFixed(1),b=sx((s+1)*DT).toFixed(1);P[k]+=`M${a} ${sy(y0).toFixed(1)}H${b}V${sy(y1).toFixed(1)}H${a}Z`};
  let cl='',pp='';
  for(let s=0;s<96;s++){const p=S.prod[s],l=S.load[s];
-  R('dir',s,0,S.dir[s]);R('bat',s,p,p+S.dis[s]);R('imp',s,p+S.dis[s],l);R('bat',s,l,l+S.ch[s]);R('exp',s,l+S.ch[s],p);
+  R('dir',s,0,S.dir[s]);R('bat',s,p,p+S.dis[s]);R('imp',s,p+S.dis[s],l);R('bat',s,l,l+S.ch[s]);R('gc',s,l+S.ch[s],l+S.ch[s]+S.gc[s]);R('exp',s,l+S.ch[s]+S.gc[s],l+S.ch[s]+S.gc[s]+S.exp[s]);
   cl+=(s?'L':'M')+sx(s*DT).toFixed(1)+' '+sy(l).toFixed(1)+'L'+sx((s+1)*DT).toFixed(1)+' '+sy(l).toFixed(1);
   pp+=(s?'L':'M')+sx(s*DT).toFixed(1)+' '+sy(p).toFixed(1)+'L'+sx((s+1)*DT).toFixed(1)+' '+sy(p).toFixed(1)}
  for(const k in P)ep[k].setAttribute('d',P[k]);consLn.setAttribute('d',cl);prodLn.setAttribute('d',pp);prodLn.setAttribute('display',CF.gb=='pv'?'inline':'none');
- const lg=document.querySelector('#g').closest('.card').querySelector('.leg');lg.classList.toggle('baton',CF.bat>0);lg.classList.toggle('pvon',CF.gb=='pv');
- document.getElementById('leg2').classList.toggle('baton',CF.bat>0);
+ const lg=document.querySelector('#g').closest('.card').querySelector('.leg');lg.classList.toggle('baton',CF.bat>0);lg.classList.toggle('pvon',CF.gb=='pv');lg.classList.toggle('gcon',CF.bat>0&&CF.strat=='S3');
+ document.getElementById('leg2').classList.toggle('baton',CF.bat>0);document.getElementById('leg2').classList.toggle('gcon',CF.bat>0&&CF.strat=='S3');
  draw2(S);cur2(S,tEff());
- const d=D[mIdx],x=S.E;document.getElementById('d2t').textContent=CF.dom>DIAS[mIdx]?'':`${Math.min(CF.dom,DIAS[mIdx])} de ${d.mes} · ${CF.gb=='pv'?'PVGIS, dia real de '+AN.pvd_ano:'céu limpo'}`+(CF.bat>0?` · SoC à entrada do dia: ${fmt(S.soc0/S.Cb*100,0)} %`:'');
- const Pb=batPow();document.getElementById('batnota').innerHTML=CF.bat>0?`<b>Bateria:</b> ${CF.bat} kWh nominais, <b>${fmt(CF.bat*BATU,1)} kWh utilizáveis</b> (profundidade de descarga de 90 %); rendimento ida e volta de 90 %. <b>Potência máx. de carga/descarga usada: ${fmt(Pb,0)} kW</b> (= potência nominal AC do inversor${cap===null?'; sem inversor selecionado usa-se 15 kW':''}). `
+ const d=D[mIdx],x=S.E;document.getElementById('d2t').textContent=CF.dom>DIAS[mIdx]?'':`${Math.min(CF.dom,DIAS[mIdx])} de ${d.mes} · ${CF.gb=='pv'?'PVGIS, dia real de '+AN.pvd_ano:'céu limpo'}`+(CF.bat>0?` · ${stratNome()} · SoC às 00:00: ${fmt(S.soc0/S.Cb*100,0)} % (= fim do dia anterior) · às 24:00: ${fmt(S.soc[95]/S.Cb*100,0)} % (= início do dia seguinte)`:'');
+ const Pb=batPow();document.getElementById('batnota').innerHTML=CF.bat>0?`<b>Bateria:</b> ${batNome()}, <b>${fmt(CF.bat*BATU,1)} kWh utilizáveis</b> (profundidade de descarga de 90 %); rendimento ida e volta de 90 %. <b>Potência máx. de carga/descarga usada: ${fmt(Pb,0)} kW</b> (= potência nominal AC do inversor${cap===null?'; sem inversor selecionado usa-se 15 kW':''}). `
   +(invId.startsWith('fox')?`Ficha FoxESS H3 Pro: bateria 150–800 V e corrente máx. de carga/descarga 50+50 A (2 entradas), isto é, 100 A × tensão da bateria (≥ 15 kW a 150 V; ≥ 20 kW a 200 V), pelo que o limite que condiciona é o do inversor. `:'Para este inversor usa-se a potência AC nominal (a corrente máx. da bateria deve ser verificada na ficha). ')
-  +`<span class="conf">A CONFIRMAR: potência contínua máxima da bateria escolhida (depende do fabricante/módulos) e a profundidade de descarga permitida.</span> Simulação sequencial de 365 dias (a bateria transita de dia para dia; ano repetido para fechar o ciclo), carrega só com excedente solar.`:'Sem bateria: o excedente é exportado e o défice comprado à rede.'}
+  +`<span class="conf">A CONFIRMAR: potência contínua máxima da bateria escolhida (depende do fabricante/módulos) e a profundidade de descarga permitida.</span> Simulação sequencial de 365 dias (a bateria transita de dia para dia; ano repetido para fechar o ciclo). `
+  +(CF.strat=='S3'?`<b>Estratégia S3 «híbrido»:</b> em vazio (22–08 h) a bateria carrega da rede (máx. ${TAR.grid} kW; <span class="conf">A CONFIRMAR</span>) só o necessário para cobrir o consumo do dia seguinte descontando a produção solar prevista, e à noite pode descarregar o que estiver acima dessa reserva. <span class="conf">Assume previsão perfeita do dia seguinte (otimista).</span>`:`<b>Estratégia S1 «só solar»:</b> carrega só com excedente solar e descarrega sempre que o consumo excede a produção; nunca carrega da rede.`):'Sem bateria: o excedente é vendido (0,04 €/kWh) e o défice comprado à rede (vazio 0,10 / fora de vazio 0,17 €/kWh, sem IVA).'}
+function batNome(){const n=CF.bat/MODKWH;return Math.abs(n-Math.round(n))<0.02&&n>0.5?`${CF.bat.toFixed(2).replace('.',',')} kWh nominais (${Math.round(n)} módulos EP12 × 11,52 kWh)`:`${fmt(CF.bat,CF.bat%1?2:0)} kWh nominais (capacidade genérica)`}
+function stratNome(){return CF.strat=='S3'?'S3 híbrido':'S1 só solar'}
 function balRows(T,dec,mode){const f=v=>(dec?fmt(v,1):fint(v))+' kWh',pc=(a,b)=>b>0?fmt(a/b*100,1)+' %':'–';
- const dB=mode=='dia'&&CF.bat>0;const r=[['Produção'+(cap===null?'':' (após limite do inversor)'),f(T.P)],['Consumo (casa'+(CF.ev>0||CF.ld>0?' + extras':'')+')',f(T.C)],['Autoconsumo'+(dB?' (inclui energia guardada em dias anteriores)':''),f(T.self)],[dB?'Autoconsumo (% da produção; a carga da bateria conta)':'Autoconsumo (% da produção)',dB?pc(T.dir+T.ch,T.P):pc(T.self,T.P)],['Autossuficiência (% do consumo)',pc(T.self,T.C)],['Excedente exportado',f(T.exp)],['Compra à rede',f(T.imp)]];
- if(CF.bat>0){r.push(['Carga da bateria (excedente captado)',f(T.ch)],['Descarga da bateria (fornecida à casa)',f(T.dis)],...(mode=='dia'?[]:[['Perdas da bateria (rendimento 90 %)',f(T.ch-T.dis)]]));
+ const dB=mode=='dia'&&CF.bat>0;const r=[['Produção'+(cap===null?'':' (após limite do inversor)'),f(T.P)],['Consumo (casa'+(CF.ev>0||CF.ld>0?' + extras':'')+')',f(T.C)],['Autoconsumo solar'+(dB?' (inclui energia solar guardada em dias anteriores)':''),f(T.self)],[dB?'Autoconsumo (% da produção; a carga da bateria conta)':'Autoconsumo (% da produção)',pc(T.dir+T.ch,T.P)],['Autossuficiência solar (% do consumo)',pc(T.self,T.C)],['Excedente vendido (0,04 €/kWh)',f(T.exp)],['Compra à rede (total)',f(T.imp)],['  em vazio (22–08 h)',f(T.iv)],['  fora de vazio',f(T.iF)]];
+ if(CF.bat>0){r.push(['Carga da bateria com excedente solar',f(T.ch)]);if(CF.strat=='S3')r.push(['Carga da bateria pela rede (vazio)',f(T.gc)]);r.push(['Descarga da bateria (fornecida à casa)',f(T.dis)],...(mode=='dia'?[]:[['Perdas da bateria (rendimento 90 %)',f(T.ch+T.gc-T.dis)]]));
   if(mode=='ano')r.push(['Ciclos equivalentes por ano',fmt(T.cyc,0)+' ciclos'],['Dias em que a bateria enche (≥ 99 %)',fint(T.full)+' de 365'],['Dias em que a bateria esvazia (≤ 1 %)',fint(T.empty)+' de 365']);
   if(mode=='dia')r.push(['Estado de carga à entrada / à saída do dia',fmt(T.s0,0)+' % / '+fmt(T.s1,0)+' %'])}
+ if(mode=='ano')r.push(['Custo anual (compra − venda + potência 365 €), com IVA',feur(T.eur)]);
  if(CF.ev>0){r.push(['VE adicional carregado ao sol / à noite',(dec?fmt(T.evS,1)+' / '+fmt(T.evN,1):fint(T.evS)+' / '+fint(T.evN))+' kWh']);if(T.evU>0.01)r.push(['VE adicional que não cabe nas 7 h à noite',f(T.evU)])}
  return r}
 function twoCols(tbl,A,B,hA,hB){const th=document.querySelector(tbl+' thead'),tb=document.querySelector(tbl+' tbody');
  th.innerHTML=`<tr><th></th><th>${hA}</th><th>${hB}</th></tr>`;tb.innerHTML=A.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${B[i][1]}</td></tr>`).join('')}
 function dayE(i,basis){const S=sim(i,basis),E=Object.assign({},S.E);if(S.Cb>0){E.s0=S.soc0/S.Cb*100;E.s1=S.soc[95]/S.Cb*100}return E}
+// ---------- custos: opções (0 / 2 / 3 / 4 módulos EP12) × (S1 / S3), base PVGIS ----------
+const OPTS=[[0,'S1'],[2,'S1'],[3,'S1'],[4,'S1'],[2,'S3'],[3,'S3'],[4,'S3']];
+const optNome=(n,s)=>n==0?'Sem bateria':`${n} módulos · ${fmt(n*MODKWH,2)} kWh · ${s=='S1'?'S1 só solar':'S3 híbrido'}`;
+function costData(){const R={};for(const [n,s] of OPTS)R[n+s]=runOpt('pv',n*MODKWH,s).T;return R}
+function buildCosts(){const R=costData(),T0=R['0S1'],isSel=(n,s)=>n==0?CF.bat==0:(Math.abs(CF.bat-n*MODKWH)<0.01&&CF.strat==s&&CF.bat>0);
+ const cls=(n,s)=>isSel(n,s)?' class="sel"':'';
+ document.querySelector('#tcost1 tbody').innerHTML=OPTS.map(([n,s])=>{const T=R[n+s];return `<tr${cls(n,s)}><td>${optNome(n,s)}</td><td>${fint(T.iv)}</td><td>${fint(T.iF)}</td><td>${n&&s=='S3'?fint(T.gc):'–'}</td><td>${fint(T.exp)}</td><td>${fmt(T.acP,1)}</td><td>${fmt(T.asC,1)}</td><td>${n?fmt(T.cyc,0):'–'}</td><td>${n?fmt(T.soc20dec,1)+' ('+fmt(T.soc20decPct,0)+' %)':'–'}</td></tr>`}).join('');
+ const invest={2:2*TAR.modp+TAR.jb,3:3*TAR.modp+TAR.jb,4:4*TAR.modp+TAR.jb},step={2:[0,2*TAR.modp+TAR.jb],3:[2,TAR.modp],4:[3,TAR.modp]};
+ const pb=(c,g)=>g>0.5?fmt(c/g,1):'sem retorno';
+ document.querySelector('#tcost2 tbody').innerHTML=OPTS.map(([n,s])=>{const T=R[n+s],cv=T.iv*TAR.v*TAR.iva,cf=T.iF*TAR.f*TAR.iva,cp=365*TAR.pot*TAR.iva,vn=T.exp*TAR.sell;let ex='<td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>';
+  if(n){const [pn,c]=step[n],g=R[pn+(pn==0?'S1':s)].eur-T.eur,m=n-pn,g0=T0.eur-T.eur;ex=`<td>${feur(g0)}</td><td>${feur(invest[n])}</td><td>${pb(invest[n],g0)}</td><td>${fmt(g/m,0).replace('-','−')} € (${m>1?m+' módulos':'1 módulo'})</td><td>${pb(c,g)}</td>`}
+  return `<tr${cls(n,s)}><td>${optNome(n,s)}</td><td>${fint(cv)}</td><td>${fint(cf)}</td><td>${fint(cp)}</td><td>−${fint(vn)}</td><td><b>${fint(T.eur)}</b></td>${ex}</tr>`}).join('');
+ // S3 vs S1
+ document.getElementById('s3vs1').innerHTML=[2,3,4].map(n=>`${n} módulos: ${(()=>{const g=R[n+'S1'].eur-R[n+'S3'].eur;return g>=0?'S3 poupa '+feur(g)+'/ano':'S3 custa mais '+feur(-g)+'/ano'})()}`).join(' · ');
+ drawCostChart(R)}
+function drawCostChart(R){const sv=document.getElementById('gcost');sv.innerHTML='';const WW=1000,HH=330,LL=64,RR=16,TT=16,BB=44;
+ const SS=runOpt('pv',CF.bat,CF.strat),S0f=runOpt('pv',0,'S1');
+ const mm=S=>S.M.map((x,m)=>({v:x.iv*TAR.v*TAR.iva,f:x.iF*TAR.f*TAR.iva,p:DIAS[m]*TAR.pot*TAR.iva,s:x.exp*TAR.sell,t:x.eur}));
+ const A=mm(SS),B=mm(S0f);let ymax=0,ymin=0;for(const a of [...A,...B]){ymax=Math.max(ymax,a.v+a.f+a.p);ymin=Math.min(ymin,-a.s)}
+ const stp=ymax>600?200:100;ymax=Math.ceil(ymax/stp)*stp;ymin=ymin<0?-Math.ceil(-ymin/stp)*stp:0;
+ const X=m=>LL+(m+.5)*(WW-LL-RR)/12,Y=y=>TT+(ymax-y)/(ymax-ymin)*(HH-TT-BB),bw=(WW-LL-RR)/12*0.58;
+ for(let y=ymin;y<=ymax;y+=stp){el('line',{x1:LL,x2:WW-RR,y1:Y(y),y2:Y(y),stroke:y===0?'#555':'#e3e3e3'},sv);el('text',{x:LL-8,y:Y(y)+4,'text-anchor':'end','font-size':12,fill:'#555'},sv).textContent=y}
+ el('text',{x:16,y:(TT+HH-BB)/2,'text-anchor':'middle','font-size':13,fill:'#333',transform:`rotate(-90 16 ${(TT+HH-BB)/2})`},sv).textContent='€ por mês (com IVA)';
+ A.forEach((a,m)=>{let y=0;for(const [k,c,nm] of [['v','#5b8fd6','compra em vazio'],['f','#e0a030','compra fora de vazio'],['p','#9e9e9e','potência contratada']]){const h=Y(y)-Y(y+a[k]);const r=el('rect',{x:X(m)-bw/2,y:Y(y+a[k]),width:bw,height:Math.max(h,0),fill:c},sv);el('title',{},r).textContent=`${MESES[m]} · ${nm}: ${fint(a[k])} €`;y+=a[k]}
+  const r2=el('rect',{x:X(m)-bw/2,y:Y(0),width:bw,height:Math.max(Y(-a.s)-Y(0),0),fill:'#7bc67b'},sv);el('title',{},r2).textContent=`${MESES[m]} · venda de excedente: −${fint(a.s)} €`;
+  el('text',{x:X(m),y:HH-BB+16,'text-anchor':'middle','font-size':12,fill:'#555'},sv).textContent=MESES[m].slice(0,3)});
+ const line=(arr,col,dash)=>el('path',{d:arr.map((a,m)=>(m?'L':'M')+X(m).toFixed(1)+' '+Y(a.t).toFixed(1)).join(''),fill:'none',stroke:col,'stroke-width':2.4,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv);
+ line(B,'#888','6 4');line(A,'#1b1b1b');A.forEach((a,m)=>{const c=el('circle',{cx:X(m),cy:Y(a.t),r:3.6,fill:'#1b1b1b'},sv);el('title',{},c).textContent=`${MESES[m]} · custo líquido: ${fint(a.t)} € (sem bateria: ${fint(B[m].t)} €)`});
+ document.getElementById('costsel').textContent=CF.bat>0?`${batNome()} · ${stratNome()}`:'sem bateria'}
 function buildCons(){const d=D[mIdx],h1='Céu limpo (limite superior)',h2='PVGIS (dias reais de '+AN.pvd_ano+')',dm=Math.min(CF.dom,DIAS[mIdx]);
- document.getElementById('dday').textContent='· '+dm+' de '+d.mes+' · '+(cap===null?'sem limite de inversor':capLabel())+(CF.bat>0?' · bateria '+CF.bat+' kWh ('+fmt(CF.bat*BATU,1)+' utilizáveis)':'')+' · dia de uma simulação contínua de 365 dias';
+ document.getElementById('dday').textContent='· '+dm+' de '+d.mes+' · '+(cap===null?'sem limite de inversor':capLabel())+(CF.bat>0?' · bateria '+batNome().replace(/ \(.*$/,'')+' ('+fmt(CF.bat*BATU,1)+' utilizáveis) · '+stratNome():'')+' · dia de uma simulação contínua de 365 dias';
  twoCols('#tday',balRows(dayE(mIdx,'cs'),1,'dia'),balRows(dayE(mIdx,'pv'),1,'dia'),h1,h2);
  twoCols('#tann',balRows(annTot('cs'),0,'ano'),balRows(annTot('pv'),0,'ano'),h1+' · kWh/ano',h2+' · kWh/ano');
  const base=document.getElementById('cbase').value,SS=seq(base),T=SS.T,bt=CF.bat>0;
- document.querySelector('#tcons thead').innerHTML='<tr><th>Mês</th><th>Produção (kWh)</th><th>Consumo (kWh)</th><th>Autoconsumo (kWh)</th><th>Autoconsumo (%)</th><th>Autossuficiência (%)</th><th>Exportado (kWh)</th><th>Compra à rede (kWh)</th>'+(bt?'<th>Carga bat. (kWh)</th><th>Descarga bat. (kWh)</th><th>Dias cheia</th><th>Dias vazia</th>':'')+'</tr>';
+ document.querySelector('#tcons thead').innerHTML='<tr><th>Mês</th><th>Produção (kWh)</th><th>Consumo (kWh)</th><th>Autoconsumo (kWh)</th><th>Autoconsumo (%)</th><th>Autossuficiência (%)</th><th>Vendido (kWh)</th><th>Compra à rede (kWh)</th><th>Compra vazio (kWh)</th><th>Compra fora de vazio (kWh)</th>'+(bt?'<th>Carga solar bat. (kWh)</th><th>Carga rede bat. (kWh)</th><th>Descarga bat. (kWh)</th><th>Dias cheia</th><th>Dias vazia</th>':'')+'<th>Custo (€)</th></tr>';
  const pc=(a,b)=>b>0?fmt(a/b*100,1):'–';
- const row=(n,E,cls)=>`<tr${cls||''}><td>${n}</td><td>${fint(E.P)}</td><td>${fint(E.C)}</td><td>${fint(E.self)}</td><td>${pc(E.self,E.P)}</td><td>${pc(E.self,E.C)}</td><td>${fint(E.exp)}</td><td>${fint(E.imp)}</td>`+(bt?`<td>${fint(E.ch)}</td><td>${fint(E.dis)}</td><td>${E.full}</td><td>${E.empty}</td>`:'')+'</tr>';
+ const row=(n,E,cls)=>`<tr${cls||''}><td>${n}</td><td>${fint(E.P)}</td><td>${fint(E.C)}</td><td>${fint(E.self)}</td><td>${pc(E.dir+E.ch,E.P)}</td><td>${pc(E.self,E.C)}</td><td>${fint(E.exp)}</td><td>${fint(E.imp)}</td><td>${fint(E.iv)}</td><td>${fint(E.iF)}</td>`+(bt?`<td>${fint(E.ch)}</td><td>${fint(E.gc)}</td><td>${fint(E.dis)}</td><td>${E.full}</td><td>${E.empty}</td>`:'')+`<td>${fint(E.eur)}</td></tr>`;
  const rows=D.map((dd,i)=>row(dd.mes.charAt(0).toUpperCase()+dd.mes.slice(1),SS.M[i],i==mIdx?' class="sel"':''));
- rows.push(row('Ano',T,' style="font-weight:700"'));document.querySelector('#tcons tbody').innerHTML=rows.join('')}
+ rows.push(row('Ano',T,' style="font-weight:700"'));document.querySelector('#tcons tbody').innerHTML=rows.join('');
+ buildCosts()}
 function bindCons(){const q=id=>document.getElementById(id);
- const upd=()=>{q('evv').textContent=String(CF.ev);q('ldv').textContent=fint(CF.ld);q('fcv').textContent=fmt(CF.fc,2);q('domv').textContent=String(Math.min(CF.dom,DIAS[mIdx]));q('mes').textContent=Math.min(CF.dom,DIAS[mIdx])+' de '+D[mIdx].mes;applyInv(invId)};
+ const upd=()=>{q('evv').textContent=String(CF.ev);q('ldv').textContent=fint(CF.ld);q('fcv').textContent=fmt(CF.fc,2);q('fca').textContent=fint(CONS_ANO*CF.fc+CF.ld);q('domv').textContent=String(Math.min(CF.dom,DIAS[mIdx]));q('mes').textContent=Math.min(CF.dom,DIAS[mIdx])+' de '+D[mIdx].mes;applyInv(invId)};
  q('ev').oninput=e=>{CF.ev=+e.target.value;upd()};q('ld').oninput=e=>{CF.ld=+e.target.value;upd()};q('fc').oninput=e=>{CF.fc=+e.target.value;upd()};
- q('cars').onchange=e=>{CF.cars=+e.target.value;upd()};q('evm').onchange=e=>{CF.evm=e.target.value;upd()};q('bat').onchange=e=>{CF.bat=+e.target.value;upd()};
+ q('cars').onchange=e=>{CF.cars=+e.target.value;upd()};q('evm').onchange=e=>{CF.evm=e.target.value;upd()};q('bat').onchange=e=>{CF.bat=+e.target.value;upd()};q('strat').onchange=e=>{CF.strat=e.target.value;upd()};
  q('dom').oninput=e=>{CF.dom=+e.target.value;upd()};q('gbase').onchange=e=>{CF.gb=e.target.value;upd()};
  q('cbase').onchange=()=>buildCons();
- window.__setCfg=o=>{Object.assign(CF,o);q('ev').value=CF.ev;q('ld').value=CF.ld;q('fc').value=CF.fc;q('cars').value=CF.cars;q('evm').value=CF.evm;q('bat').value=CF.bat;q('dom').value=CF.dom;q('gbase').value=CF.gb;upd()};
- window.__ann=annTot;window.__sim=sim;window.__seq=seq}
+ window.__setCfg=o=>{Object.assign(CF,o);q('ev').value=CF.ev;q('ld').value=CF.ld;q('fc').value=CF.fc;q('cars').value=CF.cars;q('evm').value=CF.evm;q('bat').value=CF.bat;q('strat').value=CF.strat;q('dom').value=CF.dom;q('gbase').value=CF.gb;upd()};
+ window.__ann=annTot;window.__sim=sim;window.__seq=seq;window.__runOpt=runOpt;window.__CONS=()=>CONS}
 // ---------- strings / tensões ----------
 // Características de entrada DC (fichas técnicas; mesmas fontes das potências AC):
 //  FoxESS H3 Pro 15/20: 3 MPPT × 2 strings; MPPT 150–850 V; plena carga 170–850 (15) / 230–850 (20); Vmáx 1000 V (950 V operação); 16 A/string (32 A/MPPT); Isc 20 A/string
@@ -653,9 +766,9 @@ const hm_=/m=(\d+)&t=([\d.]+)/.exec(location.hash);if(hm_)window.__setState(+hm_
 window.__setInv=id=>applyInv(id);
 bindCons();
 {const H=location.hash,gv=k=>{const m=new RegExp('[#&]'+k+'=([a-z0-9.]+)').exec(H);return m?m[1]:null};
- const o={};if(gv('bat')!==null)o.bat=+gv('bat');if(gv('ev')!==null)o.ev=+gv('ev');if(gv('ld')!==null)o.ld=+gv('ld');if(gv('fc')!==null)o.fc=+gv('fc');if(gv('cars')!==null)o.cars=+gv('cars');if(gv('evm')!==null)o.evm=gv('evm');if(gv('d')!==null)o.dom=Math.max(1,Math.min(31,+gv('d')));if(gv('gb')!==null)o.gb=gv('gb')=='pv'?'pv':'cs';
- Object.assign(CF,o);for(const [id,v] of [['ev',CF.ev],['ld',CF.ld],['fc',CF.fc],['cars',CF.cars],['evm',CF.evm],['bat',CF.bat],['dom',CF.dom],['gbase',CF.gb]])document.getElementById(id).value=v;
+ const o={};if(gv('bat')!==null)o.bat=+gv('bat');if(gv('ev')!==null)o.ev=+gv('ev');if(gv('ld')!==null)o.ld=+gv('ld');if(gv('fc')!==null)o.fc=+gv('fc');if(gv('cars')!==null)o.cars=+gv('cars');if(gv('evm')!==null)o.evm=gv('evm');if(gv('s')!==null)o.strat=gv('s')=='s1'?'S1':'S3';if(gv('d')!==null)o.dom=Math.max(1,Math.min(31,+gv('d')));if(gv('gb')!==null)o.gb=gv('gb')=='pv'?'pv':'cs';
+ Object.assign(CF,o);for(const [id,v] of [['ev',CF.ev],['ld',CF.ld],['fc',CF.fc],['cars',CF.cars],['evm',CF.evm],['bat',CF.bat],['strat',CF.strat],['dom',CF.dom],['gbase',CF.gb]])document.getElementById(id).value=v;
  document.getElementById('evv').textContent=String(CF.ev);document.getElementById('ldv').textContent=fint(CF.ld);document.getElementById('fcv').textContent=fmt(CF.fc,2);
  show(mIdx,true);
- const hi_=/inv=([a-z0-9]+)/.exec(H);applyInv(hi_?hi_[1]:'none')}
+ const hi_=/inv=([a-z0-9]+)/.exec(H);applyInv(hi_?hi_[1]:'fox15')}
 </script></body></html>
