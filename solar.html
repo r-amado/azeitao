@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Produção solar, consumo, autoconsumo, bateria e custos · Casa Azeitão (v7.3)</title>
+<title>Produção solar, consumo, autoconsumo, bateria e custos · Casa Azeitão (v7.4)</title>
 <style>
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f7f9;color:#222}
 .wrap{max-width:none;margin:0 auto;padding:10px 16px}
@@ -55,7 +55,7 @@ details{font-size:.82rem;color:#333;margin-top:8px}details a{color:#1f3b63}
 #tcost1 td:first-child,#tcost2 td:first-child{white-space:nowrap}
 </style></head><body><div class="wrap">
 <h1>Produção solar, consumo, bateria e custos · Azeitão, 38,5° N</h1>
-<div class="ver"><b>Versão v7.3 · 10 dez 2026.</b> v7.3: potência contratada da casa nova <b>20 kVA</b>; carregamento noturno dos carros a <b>6 kW (2 × 3 kW)</b>; indicador do pico de compra à rede (15 min) face aos 20 kVA. v7.2: <b>consumo corrigido</b> — a base da casa (sem carros) é o dobro da atual (15 731 kWh/ano), os <b>carros não são duplicados</b> (6 847 kWh/ano no total, 4 807 carregados em casa), o perfil horário da base é mais plano (sem o pico de ~10 kW ao fim da tarde) e há três modos de carregamento dos carros (prioridade do sol: casa → bateria → carros). v7.1: o ▶ Reproduzir e a hora percorrem as 24 h (00:00–24:00, passos de 15 min), com a noite incluída (descarga da bateria, carga em vazio e SoC). Novidades da v7: tarifa bi-horária com custos em euros (com IVA) e venda do excedente a 0,04 €/kWh; bateria em módulos EP12 (0 / 2 / 3 / 4) com duas estratégias (S1 «só solar» e S3 «híbrido»); nova secção <a href="#ctar">«Tarifa, custos e retorno»</a>. Os gráficos e tabelas seguem a bateria e a estratégia escolhidas.</div>
+<div class="ver"><b>Versão v7.4 · 11 dez 2026.</b> v7.4: nova opção <b>Tesla Powerwall 3 trifásica (3P) + Gateway 2</b> do <a href="#csolm">Estudo Solmaior #05552</a> — inversor na lista (15,4 kW AC, 4 MPPT), baterias de 1, 2 ou 3 unidades (13,5 / 27 / 40,5 kWh utilizáveis) no seletor e <a href="#csolm">tabela comparativa Solmaior vs. FoxESS</a> com as 6 variantes do estudo (25 e 28 painéis × 1, 2 e 3 baterias). Simulações e valores por omissão da v7.3 inalterados. v7.3: potência contratada da casa nova <b>20 kVA</b>; carregamento noturno dos carros a <b>6 kW (2 × 3 kW)</b>; indicador do pico de compra à rede (15 min) face aos 20 kVA. v7.2: <b>consumo corrigido</b> — a base da casa (sem carros) é o dobro da atual (15 731 kWh/ano), os <b>carros não são duplicados</b> (6 847 kWh/ano no total, 4 807 carregados em casa), o perfil horário da base é mais plano (sem o pico de ~10 kW ao fim da tarde) e há três modos de carregamento dos carros (prioridade do sol: casa → bateria → carros). v7.1: o ▶ Reproduzir e a hora percorrem as 24 h (00:00–24:00, passos de 15 min), com a noite incluída (descarga da bateria, carga em vazio e SoC). Novidades da v7: tarifa bi-horária com custos em euros (com IVA) e venda do excedente a 0,04 €/kWh; bateria em módulos EP12 (0 / 2 / 3 / 4) com duas estratégias (S1 «só solar» e S3 «híbrido»); nova secção <a href="#ctar">«Tarifa, custos e retorno»</a>. Os gráficos e tabelas seguem a bateria e a estratégia escolhidas.</div>
 <div class="sub">Painéis DMEGC DM640G12RT-B66HSW 640 W · potência AC em kW · hora legal de Portugal · passe o rato (ou toque) no gráfico para ver a hora na planta · ▶ Reproduzir percorre as 24 h de cada dia (00:00–24:00, passos de 15 min) e avança mês a mês · curvas de produção: perfil solar do dia 21 de cada mês</div>
 <div class="top"><div class="topL">
 <div class="card">
@@ -66,6 +66,7 @@ details{font-size:.82rem;color:#333;margin-top:8px}details a{color:#1f3b63}
 <div class="ctl invrow"><label for="inv">Inversor:</label><select id="inv" aria-label="Inversor (limite de potência AC)"></select><span id="invinfo" class="nota" style="margin:0"></span></div>
 <div class="ctl"><label for="bat"><b>Bateria</b> (capacidade nominal; 90 % utilizável):</label><select id="bat" aria-label="Capacidade da bateria"><option value="0">sem bateria</option>
 <optgroup label="Módulos FoxESS EP12 PLUS (11,52 kWh nominais cada)"><option value="23.04">2 módulos · 23,04 kWh</option><option value="34.56" selected>3 módulos · 34,56 kWh</option><option value="46.08">4 módulos · 46,08 kWh</option></optgroup>
+<optgroup id="ogpw3" label="Tesla Powerwall 3P (13,5 kWh utilizáveis por unidade = 15 kWh DC × 90 %)"><option value="15.0">1 Powerwall 3P · 13,5 kWh utilizáveis</option><option value="30.0">Powerwall 3P + 1 Expansion · 27 kWh utilizáveis</option><option value="45.0">Powerwall 3P + 2 Expansion · 40,5 kWh utilizáveis</option></optgroup>
 <optgroup label="Capacidades genéricas (da v6; sem preço de módulos)"><option value="5">5 kWh</option><option value="10">10 kWh</option><option value="15">15 kWh</option><option value="20">20 kWh</option><option value="25">25 kWh</option><option value="30">30 kWh</option><option value="40">40 kWh (≈ 3,5 módulos)</option></optgroup></select>
 <label for="strat">Estratégia:</label><select id="strat" aria-label="Estratégia da bateria"><option value="S1">S1 · só solar</option><option value="S3" selected>S3 · híbrido (carrega da rede em vazio)</option></select>
 <label for="dom">Dia do mês: <b id="domv">15</b></label><input id="dom" type="range" min="1" max="31" step="1" value="15" style="max-width:240px" aria-label="Dia do mês">
@@ -169,6 +170,44 @@ Os controlos abaixo somam-se a esta base.</div>
 <div class="leg"><span><b style="background:#5b8fd6"></b>compra em vazio</span><span><b style="background:#e0a030"></b>compra fora de vazio</span><span><b style="background:#9e9e9e"></b>potência contratada</span><span><b style="background:#7bc67b"></b>venda de excedente (abate)</span><span><i style="background:#1b1b1b"></i>custo líquido da opção</span><span><i style="background:#888"></i>custo líquido sem bateria (tracejado)</span></div>
 <svg id="gcost" viewBox="0 0 1000 330" role="img" aria-label="Custo mensal da opção de bateria selecionada"></svg>
 </div>
+<div class="card" id="csolm">
+<h2>Estudo Solmaior (Estudo_05552) — Tesla Powerwall 3 vs. solução FoxESS <span class="est">· proposta recebida a 11 dez 2026 (Ana Paula Oliveira, Solmaior, Lda.) · valores do PDF à esquerda, a nossa simulação horária à direita</span></h2>
+<div class="ass"><b>O que a Solmaior propõe (base do estudo):</b> 25 painéis <b>TW Solar TWMNH-66HD640</b> de 640 W (<b>16,0 kWp</b>) na cobertura plana, a 15°, virados a sul, em estrutura triangular com lancis de betão (sem furar; ~100 m² dos ~140 m² das duas coberturas); <b>Tesla Powerwall 3 trifásica</b> (13,5 kWh, que é também o inversor dos painéis) + <b>Powerwall 3 Expansion</b> (13,5 kWh) = <b>27 kWh</b>; <b>Tesla Gateway 2</b> (backup da casa toda: até 11,5 kW contínuos, 15,4 kW com sol — não chega para carregar os dois carros ao mesmo tempo); cabos e calha livre de halogéneo, disjuntores, diferencial e interruptor de corte; caixa e contador de produção com telecontagem; comunicação à DGEG; montagem, colocação em serviço e configuração da aplicação Tesla.
+<ul>
+<li><b>Preço chave na mão:</b> 25 339,67 € sem IVA + IVA 23 % 5 828,12 € = <b>31 167,79 € com IVA</b>. Estimativa da Solmaior: produção 24 745 kWh/ano, deixa de comprar 17 529 kWh/ano à rede, <b>~84 % do consumo coberto</b>, <b>3 456 €/ano de poupança</b>, retorno simples de <b>~9,0 anos</b>.</li>
+<li><b>Garantia da bateria:</b> Tesla, 10 anos; em Portugal garante 70 % da capacidade ao fim de 10 anos; exige ligação à internet. Garantias dos painéis, da estrutura e da instalação: não constam do estudo (<span class="conf">A CONFIRMAR</span>).</li>
+<li>Ficha técnica oficial (Tesla, Powerwall 3P, PT 2026): potência nominal CA <b>15,4 kW</b> (com sol e ≤ 25 °C; até 11,5 kW sem sol); <b>carga contínua 5 kW só com a Powerwall 3P e 8 kW com Expansion</b>; 13,5 kWh CA úteis por unidade (15 kWh DC); <b>4 MPPT</b>, MPPT 60–800 V, entrada até 1000 V, 16 A (Imp) / 21 A (Isc) por MPPT, máx. 20,4 kWp; rendimento solar → bateria → casa 90 %; Gateway 2 com proteção máx. de 80 A em trifásico (20 kVA ≈ 29 A por fase ✓). <a href="https://energylibrary.tesla.com/docs/Public/EnergyStorage/Powerwall/3P/Datasheet/pt-pt/Powerwall-3P-Datasheet-PT.pdf" target="_blank" rel="noopener">ficha técnica</a></li>
+</ul></div>
+<h2 style="margin-top:12px">As 6 variantes do estudo <span class="est">· números exatamente como no PDF (página 3)</span></h2>
+<div class="tw"><table id="tsolm0"><thead><tr><th>Painéis</th><th>Bateria (utilizável)</th><th>Configuração Tesla</th><th>Produção (kWh/ano)</th><th>Consumo coberto</th><th>Poupança (€/ano)</th><th>Preço com IVA (€)</th><th>Retorno (anos)</th></tr></thead><tbody>
+<tr><td>25 × 640 W (16,0 kWp)</td><td>13,5 kWh</td><td>1 Powerwall 3P</td><td>24 745</td><td>65 %</td><td>2 921</td><td>24 267</td><td>8,3</td></tr>
+<tr class="sel"><td>25 × 640 W (16,0 kWp)</td><td>27,0 kWh</td><td>Powerwall 3P + 1 Expansion <b>(proposta base)</b></td><td>24 745</td><td>84 %</td><td>3 456</td><td>31 168</td><td>9,0</td></tr>
+<tr><td>25 × 640 W (16,0 kWp)</td><td>40,5 kWh</td><td>Powerwall 3P + 2 Expansion</td><td>24 745</td><td>93 %</td><td>3 710</td><td>38 068</td><td>10,3</td></tr>
+<tr><td>28 × 640 W (17,92 kWp)</td><td>13,5 kWh</td><td>1 Powerwall 3P</td><td>27 715</td><td>65 %</td><td>2 936</td><td>25 425</td><td>8,7</td></tr>
+<tr><td>28 × 640 W (17,92 kWp)</td><td>27,0 kWh</td><td>Powerwall 3P + 1 Expansion</td><td>27 715</td><td>85 %</td><td>3 500</td><td>32 325</td><td>9,2</td></tr>
+<tr><td>28 × 640 W (17,92 kWp)</td><td>40,5 kWh</td><td>Powerwall 3P + 2 Expansion</td><td>27 715</td><td>95 %</td><td>3 778</td><td>39 225</td><td>10,4</td></tr>
+</tbody></table></div>
+<div class="nota">Diferenças de preço no estudo: cada bateria de 13,5 kWh soma <b>~6 900 €</b> (24 267 → 31 168 → 38 068 €); 3 painéis a mais (28 em vez de 25) somam <b>1 157 €</b>. Sensibilidade ao consumo (25 painéis + 27 kWh): 17 800 kWh → 92 %, 3 133 €/ano, 9,9 anos; 20 900 kWh → 84 %, 3 456 €/ano, 9,0 anos; 24 100 kWh → 77 %, 3 748 €/ano, 8,3 anos. Se o BMW carregar de dia: 92 % e ~3 670 €/ano (Solmaior). O estudo dá o preço só do total; o detalhe por equipamento não consta (<span class="conf">A CONFIRMAR</span>).</div>
+<h2 style="margin-top:16px">Pressupostos: Solmaior vs. esta simulação <span class="est">· de onde vêm as diferenças</span></h2>
+<div class="tw"><table id="tsolmp"><thead><tr><th>Item</th><th>Estudo Solmaior #05552</th><th>Esta página (simulação horária, 365 dias)</th></tr></thead><tbody>
+<tr><td>Consumo anual</td><td><b>20 928 kWh</b> (estimativa por parcelas: casa 5 000 kWh, referência ERSE casal com 2 filhos; AQS bomba de calor 250 l 1 288; piscina filtração 1 500; aquecimento da piscina 4 500; Tesla Model Y 5 400; BMW iX2 3 240). AC fora.</td><td><b>20 538 kWh</b> = base 2 × casa atual (15 731) + carros em casa 4 807 (6 847 − 2 040 carregados fora com o cartão). Ajustável nos controlos de consumo.</td></tr>
+<tr><td>Carros</td><td>8 640 kWh/ano, todos em casa, <b>das 22 h às 8 h</b></td><td>4 807 kWh/ano em casa, no modo escolhido em «Carregamento dos carros» (por omissão <b>de dia</b>, com o excedente; o resto em vazio a 6 kW). Para comparar com a Solmaior, escolha «À noite (vazio)».</td></tr>
+<tr><td>Painéis e produção</td><td>25 (ou 28) × 640 W, 15°, sul, <b>sem sombras</b>: 1 547 kWh/kWp (PVGIS, perdas 14 %) → 24 745 (27 715) kWh/ano</td><td>26 × 640 W (16,64 kWp) em 3 strings (L 10° poente; piso 0 duas fileiras a 30° SSE), <b>com sombras hora a hora</b>: 24 478 kWh/ano (≈ 1 471 kWh/kWp). As variantes Solmaior são simuladas com a produção do projeto à escala 25/26 e 28/26 (mesma geometria).</td></tr>
+<tr><td>Tarifa</td><td>Bi-horária ERSE 2026: <b>0,1988 €/kWh fora de vazio</b> e <b>0,1087 €/kWh em vazio</b>, com IVA 23 %</td><td>Bi-horária do Ricardo: 0,17 / 0,10 €/kWh + IVA = <b>0,2091 / 0,123 €/kWh</b>; vazio 22–08 h</td></tr>
+<tr><td>Venda do excedente</td><td><b>Não contada</b></td><td>0,04 €/kWh (sem IVA)</td></tr>
+<tr><td>Bateria</td><td>Rendimento 90 %; até <b>8 kW de carga</b> e 11,5 kW de descarga (aplicado a todas as variantes)</td><td>Rendimento ida e volta 90 %; Powerwall 3P: <b>5 kW de carga com 1 unidade</b>, 8 kW com Expansion (ficha técnica); 11,5 kW de descarga; 13,5 kWh úteis por unidade</td></tr>
+<tr><td>Estratégia</td><td>Só solar: de dia carrega com o excedente, à noite descarrega</td><td>S1 «só solar» (equivalente) e S3 «híbrido» (carrega da rede em vazio; otimista)</td></tr>
+<tr><td>Potência contratada</td><td>Moradia trifásica 20,7 kVA</td><td>20 kVA, 448,95 €/ano com IVA, igual em todas as opções (não entra na poupança)</td></tr>
+<tr><td>Poupança e retorno</td><td>Fatura sem painéis − fatura com painéis (só energia comprada); retorno = preço com IVA ÷ poupança, sem subida do preço da energia</td><td>Igual (retorno simples), calculado a partir de uma simulação sem painéis com o mesmo consumo; mostrado com a tarifa da Solmaior (sem venda) e com a tarifa do Ricardo (com venda)</td></tr>
+</tbody></table></div>
+<h2 style="margin-top:16px">Variantes Solmaior na nossa simulação <span class="est" id="solmh">· base PVGIS (dias reais de 2016) · consumo e modo dos carros selecionados</span></h2>
+<div class="tw"><table id="tsolm1"><thead><tr><th>Variante (clique para simular em cima, com os 26 painéis do projeto)</th><th>Preço com IVA (Solmaior)</th><th>Solmaior: coberto · poupança · retorno</th><th>Produção simulada (kWh/ano)</th><th>Autossuficiência S1 (% do consumo)</th><th>Poupança S1, tarifa Solmaior, sem venda (€/ano)</th><th>Poupança S1, tarifa do Ricardo (€/ano)</th><th>Poupança S3, tarifa do Ricardo (€/ano)</th><th>Retorno com a tarifa do Ricardo (anos, melhor de S1/S3)</th><th>Pico de compra à rede S3 (kW; limite 20 kVA)</th></tr></thead><tbody></tbody></table></div>
+<h2 style="margin-top:16px">Solução FoxESS (P3-PRO-15.0 + EP12 PLUS) na mesma simulação <span class="est">· 26 painéis do projeto (16,64 kWp) · FoxESS H3 Pro 15 kW</span></h2>
+<div class="tw"><table id="tsolm2"><thead><tr><th>Opção FoxESS</th><th>Estratégia</th><th>Autossuficiência (% do consumo)</th><th>Poupança, tarifa Solmaior, sem venda (€/ano)</th><th>Poupança, tarifa do Ricardo (€/ano)</th><th>Módulos EP12 com IVA (€)</th><th>Preço chave na mão do sistema</th></tr></thead><tbody></tbody></table></div>
+<div class="nota" id="solmnota"></div>
+<div class="nota"><b>Leitura honesta:</b> (1) A diferença de produção vem da geometria: a Solmaior assume 15° a sul e sem sombras; o projeto tem o L a poente e sombras de inverno na fileira norte (o traçado de 25 painéis da Solmaior nas coberturas fica <span class="conf">A CONFIRMAR</span>). (2) A tarifa da Solmaior é mais barata fora de vazio (0,1988 vs. 0,2091 €/kWh) e ignora a venda; com a tarifa do Ricardo a poupança sobe. (3) A Solmaior põe os carros todos à noite (8 640 kWh), o que dá mais trabalho à bateria; com os carros de dia (por omissão aqui) a bateria pesa menos. (4) Com uma só Powerwall 3P a carga contínua é 5 kW pela ficha (a Solmaior usou 8 kW). (5) A comparação de preço com a FoxESS só é possível quando houver o preço chave na mão do sistema FoxESS (inversor, EPS-BOX, painéis, estrutura e instalação): nesta página só existe o preço dos módulos EP12. (6) Painel TW Solar TWMNH-66HD640: dados elétricos não constam do estudo; a verificação de strings usa o painel de 640 W do projeto (<span class="conf">A CONFIRMAR</span>). Resultados de simulação, não garantias.</div>
+</div>
+
 <div class="card">
 <h2>Strings / tensões por MPPT <span id="strinv" style="font-weight:400;font-size:.85rem"></span></h2>
 <div class="tw"><table id="tstr"><thead><tr><th>MPPT</th><th>Painéis</th><th>kWp</th><th>Vmp STC</th><th>Vmp quente (70 °C)</th><th>Voc frio (−5 °C)</th><th>Imp / Isc (Isc bifacial)</th><th>Janela MPPT</th><th>Plena carga</th><th>Vmáx DC</th><th>Corrente máx.</th><th>Resultado</th></tr></thead><tbody></tbody></table></div>
@@ -408,11 +447,14 @@ function update(){drawCursor();if(typeof SIMC!=='undefined'&&typeof cur2==='func
 //  Huawei SUN2000-10KTL-M1: https://solar.huawei.com/-/media/Solar/attachment/pdf/in/datasheet/SUN2000-5_10KTL-M1.pdf (Rated output power 10,000 W; max. aparente 11 000 VA)
 //  Solis S6-EH3P10K-H-EU / 12K-EU(21A): https://www.solisinverters.com/dataFile/402880eda0d2ee6a01a1d003f44c0f66 (Rated output power 10 kW / 12 kW)
 //  SolaX X3-Hybrid G4 10.0/12.0/15.0-D: https://www.solaxpower.com/uploads/file/solax-x3-hybrid-g4-datasheet-en.pdf (Rated output power 10/12/15 kW)
+//  Tesla Powerwall 3P (trifásica, 1988000-xx-y), ficha PT 2026: https://energylibrary.tesla.com/docs/Public/EnergyStorage/Powerwall/3P/Datasheet/pt-pt/Powerwall-3P-Datasheet-PT.pdf
+//   (potência nominal CA 15,4 kW a ≤ 25 °C com sol; até 11,5 kW sem sol; carga contínua 5 kW só com a Powerwall 3P, 8 kW com Expansion; 13,5 kWh CA úteis por unidade, 15 kWh DC)
 const FOX='https://www.fox-ess.com/Public/Uploads/uploadfile/files/20260612/ENH3PRODatasheetV2.720260605.pdf',
  DEYE='https://www.deyeinverter.com/deyeinverter/2025/05/29/%E3%80%90b%E3%80%91datasheet_sun-5-12k-sg04lp3_30240102200948_20250520_en.pdf',
  HUAWEI='https://solar.huawei.com/-/media/Solar/attachment/pdf/in/datasheet/SUN2000-5_10KTL-M1.pdf',
  SOLIS='https://www.solisinverters.com/dataFile/402880eda0d2ee6a01a1d003f44c0f66',
- SOLAX='https://www.solaxpower.com/uploads/file/solax-x3-hybrid-g4-datasheet-en.pdf';
+ SOLAX='https://www.solaxpower.com/uploads/file/solax-x3-hybrid-g4-datasheet-en.pdf',
+ TESLA='https://energylibrary.tesla.com/docs/Public/EnergyStorage/Powerwall/3P/Datasheet/pt-pt/Powerwall-3P-Datasheet-PT.pdf';
 const INV=[
  {id:'none',nome:'Sem limite (produção bruta)',kw:null},
  {id:'deye8',nome:'Deye SUN-8K-SG04LP3-EU',kw:8,url:DEYE},
@@ -424,7 +466,9 @@ const INV=[
  {id:'solax12',nome:'SolaX X3-Hybrid G4 12.0-D',kw:12,url:SOLAX},
  {id:'fox15',nome:'FoxESS H3 Pro 15 kW',kw:15,url:FOX},
  {id:'solax15',nome:'SolaX X3-Hybrid G4 15.0-D',kw:15,url:SOLAX},
- {id:'fox20',nome:'FoxESS H3 Pro 20 kW',kw:20,url:FOX}];
+ {id:'fox20',nome:'FoxESS H3 Pro 20 kW',kw:20,url:FOX},
+ {id:'pw3',nome:'Tesla Powerwall 3P trifásica + Gateway 2',kw:15.4,url:TESLA,info:' (com sol e ≤ 25 °C; 11,5 kW sem sol) · bateria integrada (13,5 kWh por unidade) · backup da casa toda com o Gateway 2 · 4 MPPT · Estudo Solmaior #05552'}];
+const kwS=v=>String(v).replace('.',',');
 const DIAS=[31,28,31,30,31,30,31,31,30,31,30,31],PVGIS=24478;
 let cap=null,invId='none';
 const fint=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
@@ -442,7 +486,7 @@ function stats(i,c){const key=i+'|'+c;if(SC_[key])return SC_[key];const d=D[i],d
  else{S.pk.t=[c,hhmm((f+l)/2)];S.rng=hhmm(f)+'–'+hhmm(l)}
  return SC_[key]=S}
 function annual(c){let cl=0,br=0;for(let i=0;i<12;i++){cl+=stats(i,c).Ecl*DIAS[i];br+=D[i].Et*DIAS[i]}return{cl,br}}
-function capLabel(){return cap===null?'':'Limite AC '+fmt(cap,0)+' kW'}
+function capLabel(){return cap===null?'':'Limite AC '+fmt(cap,cap%1?1:0)+' kW'}
 function refreshStats(i){const d=D[i],S=stats(i,cap);
  KS.forEach((k,j)=>bt[j].textContent=`${NOME[k]}: ${fmt(S.E[k],1)} kWh · pico ${fmt(S.pk[k][0],2)} kW às ${S.pk[k][1]}`);
  bt[3].textContent=`Total: ${fmt(S.Et,1)} kWh · pico ${fmt(S.pk.t[0],2)} kW `+(S.rng?'entre '+S.rng:'às '+S.pk.t[1]);
@@ -475,7 +519,7 @@ function buildResumo(){
   document.querySelector('#tmppt tbody').innerHTML=rr.join('')}
  buildStrings();
  document.querySelector('#tinv tbody').innerHTML=INV.filter(v=>v.kw!==null).map(v=>{const A=annual(v.kw);
-  return `<tr class="clk${v.id==invId?' sel':''}" data-id="${v.id}"><td>${v.nome}</td><td>${v.kw} kW</td><td>${fint(A.cl)}</td><td>${fmt(A.cl/A.br*100,1)} %</td><td>${fmt(A.cl/PVGIS*100,1)} %</td></tr>`}).join('');
+  return `<tr class="clk${v.id==invId?' sel':''}" data-id="${v.id}"><td>${v.nome}</td><td>${kwS(v.kw)} kW</td><td>${fint(A.cl)}</td><td>${fmt(A.cl/A.br*100,1)} %</td><td>${fmt(A.cl/PVGIS*100,1)} %</td></tr>`}).join('');
  document.querySelectorAll('#tinv tr.clk').forEach(r=>r.onclick=()=>{applyInv(r.dataset.id);window.scrollTo({top:0,behavior:'smooth'})})}
 function placeDots(){const pk=stats(mIdx,cap).pk;for(const k in dot){dot[k].setAttribute('cx',sx(hm(pk[k][1])));dot[k].setAttribute('cy',sy(pk[k][0]))}}
 function applyInv(id){const v=INV.find(x=>x.id==id)||INV[0];invId=v.id;cap=v.kw;document.getElementById('inv').value=v.id;
@@ -485,11 +529,16 @@ function applyInv(id){const v=INV.find(x=>x.id==id)||INV[0];invId=v.id;cap=v.kw;
  if(on&&cap<YMAX){capLn.setAttribute('y1',sy(cap));capLn.setAttribute('y2',sy(cap));capLn.setAttribute('display','inline');capTx.setAttribute('y',sy(cap)-6);capTx.textContent=capLabel()}
  else{capLn.setAttribute('display','none');if(on){capTx.setAttribute('y',T+14);capTx.textContent=capLabel()+' (acima da escala do gráfico: sem corte)'}}
  capTx.setAttribute('display',on?'inline':'none');
- document.getElementById('invinfo').innerHTML=on?`Potência nominal AC: <b>${cap} kW</b> · <a href="${v.url}" target="_blank" rel="noopener">ficha técnica</a>`:'Produção bruta (sem limite de potência AC).';
- refreshStats(mIdx);render();placeDots();update()}
-const isel=document.getElementById('inv');INV.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.kw===null?v.nome:`${v.nome} · ${v.kw} kW AC`;isel.appendChild(o)});
-isel.onchange=e=>applyInv(e.target.value);
-document.getElementById('fontes').innerHTML=INV.filter(v=>v.kw!==null).map(v=>`<li>${v.nome}: ${v.kw} kW (potência nominal AC) — <a href="${v.url}" target="_blank" rel="noopener">${v.url.replace(/^https?:\/\//,'').slice(0,70)}…</a></li>`).join('');
+ document.getElementById('invinfo').innerHTML=on?`Potência nominal AC: <b>${kwS(cap)} kW</b>${v.info||''} · <a href="${v.url}" target="_blank" rel="noopener">ficha técnica</a>`:'Produção bruta (sem limite de potência AC).';
+ syncBatSel();refreshStats(mIdx);render();placeDots();update()}
+// v7.4: Powerwall 3P — o seletor de bateria mostra as opções da Powerwall quando o inversor é a Powerwall 3P
+function syncBatSel(){if(invId!='pw3'||typeof CF=='undefined')return;const b=document.getElementById('bat'),v=[15,30,45].find(x=>Math.abs(CF.bat-x)<1e-6);if(v)b.value=v.toFixed(1)}
+const isel=document.getElementById('inv');INV.forEach(v=>{const o=document.createElement('option');o.value=v.id;o.textContent=v.kw===null?v.nome:`${v.nome} · ${kwS(v.kw)} kW AC`;isel.appendChild(o)});
+isel.onchange=e=>{const id=e.target.value,b=document.getElementById('bat');
+ // ao escolher a Powerwall 3P com módulos EP12 selecionados, passa para a base do estudo (Powerwall 3P + 1 Expansion, 27 kWh)
+ if(id=='pw3'&&b.selectedOptions[0]&&b.selectedOptions[0].parentNode.id!='ogpw3'&&CF.bat>0&&Math.abs(CF.bat/MODKWH-Math.round(CF.bat/MODKWH))<0.02){CF.bat=30;b.value='30.0';invId=id;bindCons.upd&&bindCons.upd();return}
+ applyInv(id)};
+document.getElementById('fontes').innerHTML=INV.filter(v=>v.kw!==null).map(v=>`<li>${v.nome}: ${kwS(v.kw)} kW (potência nominal AC) — <a href="${v.url}" target="_blank" rel="noopener">${v.url.replace(/^https?:\/\//,'').slice(0,70)}…</a></li>`).join('');
 // ---------- consumo / autoconsumo / bateria / tarifa (simulação sequencial de 365 dias) ----------
 // v7.2: base (sem carros) = 2 × base real da casa atual (7 865 kWh/ano → 15 731 kWh/ano, forma mensal real3);
 // carros NÃO duplicados: 4 807 kWh/ano em casa (6 847 − 2 040 carregados fora com o cartão), planos por dia; perfil intradiário da base mais plano (SHAPE)
@@ -498,7 +547,7 @@ const SHAPE=[0.006624144, 0.006624149, 0.006624157, 0.00662417, 0.006624192, 0.0
 const CUM=[0];DIAS.forEach(n=>CUM.push(CUM[CUM.length-1]+n));
 const PVD=AN.pvd,MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const MOND=[];DIAS.forEach((n,m)=>{for(let k=0;k<n;k++)MOND.push(m)});
-const CF={evy:EVY0,evm:'dia',ld:0,fc:1,bat:34.56,dom:15,gb:'cs',strat:'S3'};
+const CF={evy:EVY0,evm:'dia',ld:0,fc:1,bat:34.56,dom:15,gb:'cs',strat:'S3',pvk:1};   // pvk (v7.4): escala da produção FV (1 = 26 painéis do projeto; só a comparação Solmaior usa 25/26 e 28/26)
 const BATU=0.9,ETA=Math.sqrt(0.9),DT=0.25,MODKWH=11.52;let SIMC={};
 // Tarifa bi-horária (preços SEM IVA; IVA 23 % sobre tudo exceto a venda de excedente): vazio 22–08 h A CONFIRMAR
 const KVA=20;   // potência contratada da casa nova (kVA); fator de potência 1 → kW ≈ kVA
@@ -510,18 +559,22 @@ const feur=v=>fint(v)+'\u00a0€';
 // Potência máx. de carga/descarga da bateria (kW): potência nominal AC do inversor (15 kW sem inversor selecionado).
 // FoxESS H3 Pro (ficha V2.7): bateria 150–800 V, 50+50 A (2 entradas) → 100 A × ≥150 V ≥ 15 kW, logo o limite AC é o que condiciona.
 function batPow(){return cap===null?15:cap}
+// v7.4: potências separadas de carga (c) e descarga (d). Powerwall 3P (ficha PT 2026): carga contínua 5 kW só com a Powerwall 3P e 8 kW com Unidade(s) de Expansion;
+// descarga até 11,5 kW sem sol (15,4 kW CA só com sol e ≤ 25 °C). Restantes inversores: c = d = potência nominal AC (igual à v7.3).
+function batPowCD(){if(invId=='pw3')return{c:CF.bat>15.5?8:5,d:11.5};const p=batPow();return{c:p,d:p}}
+function simKey(basis){return [basis,cap,CF.evy,CF.evm,CF.ld,CF.fc,CF.bat,CF.strat,CF.pvk].join('|')}
 function dayProfile(i){const out=new Array(96).fill(0),d=D[i],dt=2/60;
- for(let j=0;j<d.x.length;j++){let t=0;for(const k of KS)t+=d[KEY[k]][j];if(cap!==null&&t>cap)t=cap;
+ for(let j=0;j<d.x.length;j++){let t=0;for(const k of KS)t+=d[KEY[k]][j];t*=CF.pvk;if(cap!==null&&t>cap)t=cap;
   out[Math.min(95,Math.floor(d.x[j]*4+1e-6))]+=t*dt/DT}
  return out}
 // Estratégias da bateria: S1 «só solar» (carrega só com excedente FV; descarrega sempre que o consumo excede a FV);
 // S3 «híbrido» (em vazio carrega da rede, até 7 kW, o necessário para cobrir o dia seguinte (08–22 h) contando com a FV desse dia,
 // e pode descarregar à noite o que estiver acima dessa reserva; assume previsão perfeita — otimista).
 function seq(basis){
- const key=[basis,cap,CF.evy,CF.evm,CF.ld,CF.fc,CF.bat,CF.strat].join('|');if(SIMC[key])return SIMC[key];
+ const key=simKey(basis);if(SIMC[key])return SIMC[key];
  if(Object.keys(SIMC).length>40)SIMC={};
  const N=365,S=96,A=()=>new Float32Array(N*S),Q={prod:A(),load:A(),ev:A(),dir:A(),ch:A(),gc:A(),dis:A(),exp:A(),imp:A(),soc:A(),soc0:new Float32Array(N),soc20:new Float32Array(N)};
- const Cb=CF.bat*BATU,Pb=batPow(),S3=CF.strat=='S3'&&Cb>0,DAYE=new Array(N),pr=new Float64Array(S),home=new Float64Array(S);
+ const Cb=CF.bat*BATU,BP=batPowCD(),Pb=BP.d,Pc=BP.c,S3=CF.strat=='S3'&&Cb>0,DAYE=new Array(N),pr=new Float64Array(S),home=new Float64Array(S);
  const PRa=new Float64Array(N*S),HOa=new Float64Array(N*S),NEED=new Float64Array(N);
  const PROF=D.map((_,i)=>dayProfile(i)),evday=CF.evy/365,frac=EVK.frac[CF.evm],dayT=frac*evday;
  {let d=0;for(let m=0;m<12;m++){const prof=PROF[m],hk=BASEd[m]*CF.fc+CF.ld/365;for(let s=0;s<S;s++)home[s]=hk*SHAPE[s]/DT;
@@ -541,10 +594,10 @@ function seq(basis){
     const dirH=Math.min(p,h),p2=p-dirH,dirEn=Math.min(p2,eN),sur=p2-dirEn,defH=h-dirH,defE=eN-dirEn;let ch=0,dis=0,gc=0,disG=0;
     if(Cb>0){
      const tgt=(S3&&vz)?Math.min(Cb,NEED[s<32?d:(d+1)%N]):0;
-     if(sur>0){ch=Math.min(sur,Pb,(Cb-soc)/(ETA*DT));soc+=ch*ETA*DT}
+     if(sur>0){ch=Math.min(sur,Pc,(Cb-soc)/(ETA*DT));soc+=ch*ETA*DT}
      else if(defH>0){dis=Math.max(0,Math.min(defH,Pb,(soc-tgt)*ETA/DT,cap===null?Infinity:Math.max(cap-p,0)));   // a bateria só descarrega para a casa, nunca para os carros
       if(dis>0&&soc>0){disG=dis*socG/soc;const dc=dis/ETA*DT;socG-=socG/soc*dc;soc-=dc}}
-     if(S3&&vz&&soc<tgt){gc=Math.min(TAR.grid,Pb-ch,(tgt-soc)/(ETA*DT));soc+=gc*ETA*DT;socG+=gc*ETA*DT}
+     if(S3&&vz&&soc<tgt){gc=Math.min(TAR.grid,Pc-ch,(tgt-soc)/(ETA*DT));soc+=gc*ETA*DT;socG+=gc*ETA*DT}
      if(soc<0)soc=0;socG=Math.min(Math.max(socG,0),soc)}
     // prioridade do FV: casa → bateria → carros (só com o excedente que sobra após a bateria) → venda
     if(s>=32&&s<88&&dayT>0){eD=Math.min(EVK.day,sur-ch,Math.max(dayT-evDone,0)/DT);if(eD<0)eD=0;evDone+=eD*DT}
@@ -561,7 +614,7 @@ function seq(basis){
  {let a=0;for(let d=CUM[11];d<365;d++)a+=Q.soc20[d];T.soc20dec=a/DIAS[11];T.soc20decPct=Cb>0?T.soc20dec/Cb*100:0}
  let sc={pos:1,neg:0};for(let i=0;i<N*S;i++){const a=Math.max(Q.load[i],Q.ch[i]+Q.gc[i]+Q.exp[i]),b=Q.dis[i]+Q.imp[i];if(a>sc.pos)sc.pos=a;if(b>sc.neg)sc.neg=b}
  T.wrapErr=wrapErr;T.passes=passes;
- return SIMC[key]={Q,DAYE,M,T,Cb,Pb,sc,basis}}
+ return SIMC[key]={Q,DAYE,M,T,Cb,Pb,Pc,sc,basis}}
 function dayIdx(i){return CUM[i]+Math.min(CF.dom,DIAS[i])-1}
 function sim(i,basis){const S=seq(basis),d=dayIdx(i),o=d*96,v=(a)=>S.Q[a].subarray(o,o+96);
  return{prod:v('prod'),load:v('load'),ev:v('ev'),dir:v('dir'),ch:v('ch'),gc:v('gc'),dis:v('dis'),exp:v('exp'),imp:v('imp'),soc:v('soc'),soc0:S.Q.soc0[d],Cb:S.Cb,E:S.DAYE[d],d,sc:S.sc}}
@@ -617,11 +670,12 @@ function drawEnergy(){const S=sim(mIdx,CF.gb),P={dir:'',bat:'',gc:'',exp:'',imp:
  document.getElementById('leg2').classList.toggle('baton',CF.bat>0);document.getElementById('leg2').classList.toggle('gcon',CF.bat>0&&CF.strat=='S3');
  draw2(S);cur2(S,tEff());
  const d=D[mIdx],x=S.E;document.getElementById('d2t').textContent=CF.dom>DIAS[mIdx]?'':`${Math.min(CF.dom,DIAS[mIdx])} de ${d.mes} · ${CF.gb=='pv'?'PVGIS, dia real de '+AN.pvd_ano:'céu limpo'}`+(CF.bat>0?` · ${stratNome()} · SoC às 00:00: ${fmt(S.soc0/S.Cb*100,0)} % (= fim do dia anterior) · às 24:00: ${fmt(S.soc[95]/S.Cb*100,0)} % (= início do dia seguinte)`:'');
- const Pb=batPow();document.getElementById('batnota').innerHTML=CF.bat>0?`<b>Bateria:</b> ${batNome()}, <b>${fmt(CF.bat*BATU,1)} kWh utilizáveis</b> (profundidade de descarga de 90 %); rendimento ida e volta de 90 %. <b>Potência máx. de carga/descarga usada: ${fmt(Pb,0)} kW</b> (= potência nominal AC do inversor${cap===null?'; sem inversor selecionado usa-se 15 kW':''}). `
-  +(invId.startsWith('fox')?`Ficha FoxESS H3 Pro: bateria 150–800 V e corrente máx. de carga/descarga 50+50 A (2 entradas), isto é, 100 A × tensão da bateria (≥ 15 kW a 150 V; ≥ 20 kW a 200 V), pelo que o limite que condiciona é o do inversor. `:'Para este inversor usa-se a potência AC nominal (a corrente máx. da bateria deve ser verificada na ficha). ')
+ const Pb=batPow(),BPc=batPowCD();document.getElementById('batnota').innerHTML=CF.bat>0?`<b>Bateria:</b> ${batNome()}, <b>${fmt(CF.bat*BATU,1)} kWh utilizáveis</b> (profundidade de descarga de 90 %); rendimento ida e volta de 90 %. `+(invId=='pw3'?`<b>Potência máx. usada: carga ${fmt(BPc.c,0)} kW, descarga ${fmt(BPc.d,1)} kW</b> (ficha Powerwall 3P: carga contínua 5 kW só com a Powerwall 3P e 8 kW com Expansion; saída CA até 11,5 kW sem sol e 15,4 kW com sol a ≤ 25 °C). `:`<b>Potência máx. de carga/descarga usada: ${fmt(Pb,0)} kW</b> (= potência nominal AC do inversor${cap===null?'; sem inversor selecionado usa-se 15 kW':''}). `)
+  +(invId=='pw3'?'Powerwall 3P: bateria e inversor integrados (ligação DC dos painéis); 13,5 kWh CA úteis por unidade (15 kWh DC); garantia de 10 anos, em Portugal 70 % da capacidade ao fim de 10 anos (Estudo Solmaior #05552). Carga pela rede em vazio (S3) depende do modo de controlo por horário da aplicação Tesla (<span class="conf">A CONFIRMAR</span>). ':invId.startsWith('fox')?`Ficha FoxESS H3 Pro: bateria 150–800 V e corrente máx. de carga/descarga 50+50 A (2 entradas), isto é, 100 A × tensão da bateria (≥ 15 kW a 150 V; ≥ 20 kW a 200 V), pelo que o limite que condiciona é o do inversor. `:'Para este inversor usa-se a potência AC nominal (a corrente máx. da bateria deve ser verificada na ficha). ')
   +`<span class="conf">A CONFIRMAR: potência contínua máxima da bateria escolhida (depende do fabricante/módulos) e a profundidade de descarga permitida.</span> Simulação sequencial de 365 dias (a bateria transita de dia para dia; ano repetido para fechar o ciclo). `
   +(CF.strat=='S3'?`<b>Estratégia S3 «híbrido»:</b> em vazio (22–08 h) a bateria carrega da rede (máx. ${TAR.grid} kW; <span class="conf">A CONFIRMAR</span>) só o necessário para cobrir o consumo do dia seguinte descontando a produção solar prevista, e à noite pode descarregar o que estiver acima dessa reserva. <span class="conf">Assume previsão perfeita do dia seguinte (otimista).</span>`:`<b>Estratégia S1 «só solar»:</b> carrega só com excedente solar e descarrega sempre que o consumo excede a produção; nunca carrega da rede.`):'Sem bateria: o excedente é vendido (0,04 €/kWh) e o défice comprado à rede (vazio 0,10 / fora de vazio 0,17 €/kWh, sem IVA).'}
-function batNome(){const n=CF.bat/MODKWH;return Math.abs(n-Math.round(n))<0.02&&n>0.5?`${CF.bat.toFixed(2).replace('.',',')} kWh nominais (${Math.round(n)} módulos EP12 × 11,52 kWh)`:`${fmt(CF.bat,CF.bat%1?2:0)} kWh nominais (capacidade genérica)`}
+function batNome(){if(invId=='pw3'){const u=[15,30,45].indexOf(Math.round(CF.bat*1000)/1000);if(u>=0)return u==0?'1 Powerwall 3P (13,5 kWh utilizáveis, 15 kWh DC)':`Powerwall 3P + ${u} Expansion (${fmt((u+1)*13.5,1)} kWh utilizáveis, ${(u+1)*15} kWh DC)`}
+ const n=CF.bat/MODKWH;return Math.abs(n-Math.round(n))<0.02&&n>0.5?`${CF.bat.toFixed(2).replace('.',',')} kWh nominais (${Math.round(n)} módulos EP12 × 11,52 kWh)`:`${fmt(CF.bat,CF.bat%1?2:0)} kWh nominais (capacidade genérica)`}
 function stratNome(){return CF.strat=='S3'?'S3 híbrido':'S1 só solar'}
 function balRows(T,dec,mode){const f=v=>(dec?fmt(v,1):fint(v))+' kWh',pc=(a,b)=>b>0?fmt(a/b*100,1)+' %':'–';
  const dB=mode=='dia'&&CF.bat>0;const r=[['Produção'+(cap===null?'':' (após limite do inversor)'),f(T.P)],['Consumo (casa + carros'+(CF.ld>0?' + extras':'')+')',f(T.C)],['Autoconsumo solar'+(dB?' (inclui energia solar guardada em dias anteriores)':''),f(T.self)],[dB?'Autoconsumo (% da produção; a carga da bateria conta)':'Autoconsumo (% da produção)',pc(T.dir+T.ch,T.P)],['Autossuficiência solar (% do consumo)',pc(T.self,T.C)],['Excedente vendido (0,04 €/kWh)',f(T.exp)],['Compra à rede (total)',f(T.imp)],['  em vazio (22–08 h)',f(T.iv)],['  fora de vazio',f(T.iF)]];
@@ -655,7 +709,44 @@ function buildCosts(){const R=costData(),T0=R['0S1'],isSel=(n,s)=>n==0?CF.bat==0
   document.querySelector('#tcost3 tbody').innerHTML=OPTS.map(([n,s])=>`<tr${cls(n,s)}><td>${optNome(n,s)}</td>`+['dia','misto','noite'].map(m=>`<td${m==CF.evm?' style="background:#fff3c4"':''}>${fint(RR[m][n+s].eur)}</td>`).join('')+`</tr>`).join('')
   +'';
   document.getElementById('evtot').innerHTML=['dia','misto','noite'].map(m=>`${EVN[m]}: carros de dia ${fint(RR[m]['0S1'].evD)} kWh / à noite ${fint(RR[m]['0S1'].evN)} kWh`).join(' · ')}
- drawCostChart(R)}
+ drawCostChart(R);buildSolm()}
+// ---------- v7.4: Estudo Solmaior #05552 (Tesla Powerwall 3P + Gateway 2) vs. FoxESS ----------
+// Valores do PDF (página 3). Tarifa do estudo: ERSE 2026 bi-horária, com IVA 23 %; venda não contada.
+const SOLM={tv:0.1087,tf:0.1988,V:[
+ {np:25,nb:1,prod:24745,cob:65,poup:2921,preco:24267,ret:8.3},
+ {np:25,nb:2,prod:24745,cob:84,poup:3456,preco:31168,ret:9.0,base:1},
+ {np:25,nb:3,prod:24745,cob:93,poup:3710,preco:38068,ret:10.3},
+ {np:28,nb:1,prod:27715,cob:65,poup:2936,preco:25425,ret:8.7},
+ {np:28,nb:2,prod:27715,cob:85,poup:3500,preco:32325,ret:9.2},
+ {np:28,nb:3,prod:27715,cob:95,poup:3778,preco:39225,ret:10.4}]};
+let CMPC={};
+// corre a simulação (base PVGIS) com outro inversor / bateria / estratégia / escala FV, sem alterar a seleção do utilizador; devolve só os totais
+function runX(o){const s0={bat:CF.bat,strat:CF.strat,pvk:CF.pvk},c0=cap,i0=invId,v=INV.find(x=>x.id==o.inv)||INV[0];
+ CF.bat=o.bat;CF.strat=o.strat;CF.pvk=o.pvk;cap=v.kw;invId=v.id;
+ try{const k=simKey('pv'),had=!!SIMC[k],T=seq('pv').T;if(!had)delete SIMC[k];return T}
+ finally{CF.bat=s0.bat;CF.strat=s0.strat;CF.pvk=s0.pvk;cap=c0;invId=i0}}
+function cmpData(){const k=[CF.evy,CF.evm,CF.ld,CF.fc].join('|');if(CMPC[k])return CMPC[k];if(Object.keys(CMPC).length>12)CMPC={};
+ const T0=runX({inv:'none',bat:0,strat:'S1',pvk:0});   // mesma casa sem painéis nem bateria (tudo comprado à rede)
+ const sav=T=>({r:T0.eur-T.eur,s:(T0.iv-T.iv)*SOLM.tv+(T0.iF-T.iF)*SOLM.tf});
+ const pw=SOLM.V.map(v=>{const o={v};for(const st of ['S1','S3']){const T=runX({inv:'pw3',bat:15*v.nb,strat:st,pvk:v.np/26});o[st]=Object.assign({T},sav(T))}return o});
+ const fx=[[0,'S1'],[2,'S1'],[3,'S1'],[4,'S1'],[2,'S3'],[3,'S3'],[4,'S3']].map(([n,st])=>{const T=runX({inv:'fox15',bat:n*MODKWH,strat:st,pvk:1});return Object.assign({n,st,T},sav(T))});
+ return CMPC[k]={T0,pw,fx}}
+function buildSolm(){const tb=document.querySelector('#tsolm1 tbody');if(!tb)return;const C=cmpData(),f1=v=>fmt(v,1);
+ const pwName=nb=>nb==1?'1 Powerwall 3P · 13,5 kWh':`Powerwall 3P + ${nb-1} Expansion · ${fmt(nb*13.5,1)} kWh`;
+ const selPw=v=>v.np==25&&invId=='pw3'&&Math.abs(CF.bat-15*v.nb)<1e-6;
+ tb.innerHTML=C.pw.map(o=>{const v=o.v,a=o.S1,b=o.S3,best=Math.max(a.r,b.r);
+  return `<tr class="clk${selPw(v)?' sel':''}" data-nb="${v.nb}"><td>${v.np} × 640 W (${fmt(v.np*0.64,2)} kWp) · ${pwName(v.nb)}${v.base?' <b>(base)</b>':''}</td><td>${fint(v.preco)}</td><td>${v.cob} % · ${fint(v.poup)} € · ${f1(v.ret)}</td><td>${fint(a.T.P)}</td><td>${f1(a.T.asC)}</td><td>${fint(a.s)}</td><td>${fint(a.r)}</td><td>${fint(b.r)}</td><td><b>${best>1?f1(v.preco/best):'–'}</b></td><td${b.T.impMax>KVA?' style="color:#a40000;font-weight:700"':''}>${f1(b.T.impMax)}${b.T.impMax>KVA?' ⚠':' ✓'}</td></tr>`}).join('');
+ tb.querySelectorAll('tr.clk').forEach(r=>r.onclick=()=>{CF.bat=15*(+r.dataset.nb);invId='pw3';document.getElementById('inv').value='pw3';bindCons.upd?bindCons.upd():applyInv('pw3');window.scrollTo({top:0,behavior:'smooth'})});
+ const fxName=n=>n?`${n} módulos EP12 · ${fmt(n*MODKWH,2)} kWh (${fmt(n*MODKWH*BATU,1)} úteis)`:'Sem bateria';
+ const selFx=x=>invId=='fox15'&&(x.n?Math.abs(CF.bat-x.n*MODKWH)<0.01&&CF.strat==x.st:CF.bat==0);
+ document.querySelector('#tsolm2 tbody').innerHTML=C.fx.map(x=>`<tr${selFx(x)?' class="sel"':''}><td>FoxESS H3 Pro 15 kW · ${fxName(x.n)}</td><td>${x.n?(x.st=='S1'?'S1 só solar':'S3 híbrido'):'–'}</td><td>${f1(x.T.asC)}</td><td>${fint(x.s)}</td><td>${fint(x.r)}</td><td>${x.n?fint(x.n*TAR.modp+TAR.jb):'–'}</td><td><span class="conf">A CONFIRMAR</span></td></tr>`).join('');
+ const pb=C.pw[1],fb=C.fx.find(x=>x.n==3&&x.st=='S3'),fs=C.fx.find(x=>x.n==3&&x.st=='S1');
+ document.getElementById('solmnota').innerHTML=`<b>Frente a frente (mesma casa, mesmo consumo de ${fint(C.T0.C)} kWh/ano, carros: ${EVN[CF.evm].toLowerCase()}):</b> sem painéis a casa pagaria <b>${fint(C.T0.eur)} €/ano</b> com a tarifa do Ricardo. `+
+  `Proposta base Solmaior (25 painéis + 27 kWh, S1): autossuficiência <b>${f1(pb.S1.T.asC)} %</b>, poupança <b>${fint(pb.S1.r)} €/ano</b> (tarifa do Ricardo; ${fint(pb.S1.s)} €/ano com a tarifa da Solmaior, contra os 3 456 € do estudo) → retorno <b>${f1(31167.79/Math.max(pb.S1.r,pb.S3.r))} anos</b> sobre 31 167,79 €. `+
+  `FoxESS P3-PRO-15.0 + 3 × EP12 PLUS (26 painéis, 34,56 kWh, 31,1 kWh úteis): S1 ${f1(fs.T.asC)} % / ${fint(fs.r)} €/ano; S3 ${f1(fb.T.asC)} % / <b>${fint(fb.r)} €/ano</b>. `+
+  `Diferença de poupança anual (FoxESS S3 − Powerwall base, melhor estratégia): <b>${(fb.r-Math.max(pb.S1.r,pb.S3.r)>=0?'+':'−')+fint(Math.abs(fb.r-Math.max(pb.S1.r,pb.S3.r)))} €/ano</b>. `+
+  `Para comparar o retorno falta o preço chave na mão da solução FoxESS (<span class="conf">A CONFIRMAR</span>): com a mesma poupança, cada 1 000 € de diferença de preço vale ~${f1(1000/Math.max(fb.r,1))} anos de retorno.`;
+ document.getElementById('solmh').textContent=`· base PVGIS (dias reais de 2016) · consumo ${fint(C.T0.C)} kWh/ano · carros: ${EVN[CF.evm].toLowerCase()} · Powerwall 3P com limite AC 15,4 kW`}
 function drawCostChart(R){const sv=document.getElementById('gcost');sv.innerHTML='';const WW=1000,HH=330,LL=64,RR=16,TT=16,BB=44;
  const SS=runOpt('pv',CF.bat,CF.strat),S0f=runOpt('pv',0,'S1');
  const mm=S=>S.M.map((x,m)=>({v:x.iv*TAR.v*TAR.iva,f:x.iF*TAR.f*TAR.iva,p:DIAS[m]*TAR.pot*TAR.iva,s:x.exp*TAR.sell,t:x.eur}));
@@ -684,7 +775,7 @@ function buildCons(){const d=D[mIdx],h1='Céu limpo (limite superior)',h2='PVGIS
 function bindCons(){const q=id=>document.getElementById(id);
  const upd=()=>{q('evyv').textContent=fint(CF.evy);q('ldv').textContent=fint(CF.ld);q('fcv').textContent=fmt(CF.fc,2);q('fca').textContent=fint(CONS_ANO*CF.fc+CF.ld);q('domv').textContent=String(Math.min(CF.dom,DIAS[mIdx]));q('mes').textContent=Math.min(CF.dom,DIAS[mIdx])+' de '+D[mIdx].mes;applyInv(invId)};
  q('evy').oninput=e=>{CF.evy=+e.target.value;upd()};q('ld').oninput=e=>{CF.ld=+e.target.value;upd()};q('fc').oninput=e=>{CF.fc=+e.target.value;upd()};
- q('evm').onchange=e=>{CF.evm=e.target.value;upd()};q('bat').onchange=e=>{CF.bat=+e.target.value;upd()};q('strat').onchange=e=>{CF.strat=e.target.value;upd()};
+ q('evm').onchange=e=>{CF.evm=e.target.value;upd()};q('bat').onchange=e=>{CF.bat=+e.target.value;const o=e.target.selectedOptions[0];if(o&&o.parentNode.id=='ogpw3')invId='pw3';upd()};bindCons.upd=upd;q('strat').onchange=e=>{CF.strat=e.target.value;upd()};
  q('dom').oninput=e=>{CF.dom=+e.target.value;upd()};q('gbase').onchange=e=>{CF.gb=e.target.value;upd()};
  q('cbase').onchange=()=>buildCons();
  window.__setCfg=o=>{Object.assign(CF,o);q('evy').value=CF.evy;q('ld').value=CF.ld;q('fc').value=CF.fc;q('evm').value=CF.evm;q('bat').value=CF.bat;q('strat').value=CF.strat;q('dom').value=CF.dom;q('gbase').value=CF.gb;upd()};
@@ -696,6 +787,7 @@ function bindCons(){const q=id=>document.getElementById(id);
 //  Huawei SUN2000-10KTL-M1 (versão "High Current", ficha 03-202403): 2 MPPT × 1 string; 140–980 V (operação); Vmáx 1100 V; 13,5 A/MPPT; Isc 19,5 A
 //  Solis S6-EH3P10K-H-EU: 4 MPPT × 1; 200–850 V; Vmáx 1000 V; 4 × 16 A; Isc 4 × 24 A.  12K-EU(21A): 4 × 21 A; Isc 4 × 31,5 A
 //  SolaX X3-Hybrid G4 10.0-D: 2 MPPT (1/1); 180–950 V; Vmáx 1000 V; 16/16 A; Isc 20/20 A.  12.0/15.0-D: 2 MPPT (2/1); 28/16 A (20 A com 1 string em PV1); Isc 35/20 A
+//  Tesla Powerwall 3P (ficha PT 2026): 4 MPPT; MPPT 60–800 V; entrada 60–1000 V; arranque 60 V; Imp 16 A/MPPT (32 A com 2 MPPT em paralelo); Isc 21 A/MPPT; máx. 20,4 kWp STC
 const HW_HC='https://cdn.sonnenladen.de/downloads/HW-07-10.0-03/SUN2000-10KTL-M1%20-%20Datenblatt%20Englisch.pdf';
 const DC={
  fox15:{n:3,spm:'2/2/2',v:[150,850],fl:[170,850],vdc:1000,vop:950,ist:16,imp:32,isc:20,src:FOX},
@@ -707,7 +799,8 @@ const DC={
  solis12:{n:4,spm:'1/1/1/1',v:[200,850],fl:null,vdc:1000,ist:21,imp:21,isc:31.5,src:SOLIS},
  solax10:{n:2,spm:'1/1',v:[180,950],fl:null,vdc:1000,ist:16,imp:16,isc:20,src:SOLAX},
  solax12:{n:2,spm:'2/1',v:[180,950],fl:null,vdc:1000,ist:16,imp:'28/16',isc:20,src:SOLAX},
- solax15:{n:2,spm:'2/1',v:[180,950],fl:null,vdc:1000,ist:16,imp:'28/16',isc:20,src:SOLAX}};
+ solax15:{n:2,spm:'2/1',v:[180,950],fl:null,vdc:1000,ist:16,imp:'28/16',isc:20,src:SOLAX},
+ pw3:{n:4,spm:'1/1/1/1',v:[60,800],fl:null,vdc:1000,ist:16,imp:16,isc:21,src:TESLA,nota:'máx. 20,4 kWp STC (projeto: 16,64 kWp ✓); a ficha não indica janela a plena carga'}};
 const PNL={vmp:41.28,vmph:35.9,voc:49.47,kc:1.075,imp:15.51,isc:16.42,iscb:18.07};
 const STR=[{k:'m1',n:9},{k:'m2',n:9},{k:'m3',n:8}];
 const RK={ok:0,j:1,no:2},RL=['OK','À justa','Não cabe'],RC=['#1a7f37','#b26a00','#b00020'];
@@ -792,4 +885,5 @@ bindCons();
  document.getElementById('evyv').textContent=fint(CF.evy);document.getElementById('ldv').textContent=fint(CF.ld);document.getElementById('fcv').textContent=fmt(CF.fc,2);
  show(mIdx,true);
  const hi_=/inv=([a-z0-9]+)/.exec(H);applyInv(hi_?hi_[1]:'fox15')}
+window.__cmp=()=>cmpData();window.__runX=o=>runX(o);
 </script></body></html>
